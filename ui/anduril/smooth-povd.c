@@ -38,6 +38,7 @@ uint8_t smooth_povd_state(Event event, uint16_t arg) {
         RGB_t color = { .r=0, .g=0, .b=0 };
         set_auxrgb_pwm(color);
         set_level(0);
+        adc_reset = 2;
         return EVENT_HANDLED;
     }
 
