@@ -165,6 +165,9 @@
 // (1 = -0.30V, 2 = -0.25V, ... 7 = 0V, ... 13 = +0.30V)
 #define USE_VOLTAGE_CORRECTION
 
+// allow the user to adjust LVP between 2.5v and 3.3v (on Li-Ion)
+#define USE_LVP_CONFIG
+
 // enable beacon mode
 #define USE_BEACON_MODE
 

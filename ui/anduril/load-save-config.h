@@ -132,6 +132,11 @@ Config cfg = {
         // 10 = -0.10V, 20 = +0.00V, 30 = +0.10V
         .voltage_correction = 20,
     #endif
+    #ifdef USE_LVP_CONFIG
+        // range: -0.20V to +0.60V in 0.01V steps (2.5v to 3.3v)
+        // 10 = -0.10V, 20 = +0.00V, 30 = +0.10V
+        .lvp_offset = 20,
+    #endif
     #ifdef USE_THERMAL_REGULATION
         .therm_ceil = DEFAULT_THERM_CEIL,
         .therm_cal_offset = 0,

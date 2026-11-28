@@ -93,6 +93,9 @@ typedef struct Config {
     #ifdef USE_VOLTAGE_CORRECTION
         uint8_t voltage_correction;
     #endif
+    #ifdef USE_LVP_CONFIG
+        uint8_t lvp_offset;
+    #endif
     #ifdef USE_THERMAL_REGULATION
         uint8_t therm_ceil;
         int8_t therm_cal_offset;
