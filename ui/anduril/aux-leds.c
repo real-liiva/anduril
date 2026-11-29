@@ -10,12 +10,7 @@
 void aux1_led_update(uint8_t mode, uint8_t tick) {
     //uint8_t volts = voltage;  // save a few bytes by caching volatile value
     // turn off when battery is too low
-    #ifdef DUAL_VOLTAGE_FLOOR
-    if (((voltage < VOLTAGE_LOW) && (voltage > DUAL_VOLTAGE_FLOOR))
-        || (voltage < DUAL_VOLTAGE_LOW_LOW)) {
-    #else
-    if (voltage < VOLTAGE_LOW) {
-    #endif
+    if (voltage_is_low) {
         set_aux1_power(0);
     }
     //#ifdef USE_AUX1LOW_BAT_WARNING
@@ -118,12 +113,9 @@ void rgb_led_update(uint8_t mode, uint16_t arg) {
 
     // turn off aux LEDs when battery is empty
     // (but if voltage==0, that means we just booted and don't know yet)
-    uint8_t volts = voltage;  // save a few bytes by caching volatile value
-    #ifdef DUAL_VOLTAGE_FLOOR
-    if ((volts) && (((voltage < VOLTAGE_LOW) && (voltage > DUAL_VOLTAGE_FLOOR)) || (voltage < DUAL_VOLTAGE_LOW_LOW))) {
-    #else
-    if ((volts) && (volts < VOLTAGE_LOW)) {
-    #endif
+    //uint8_t volts = voltage;  // save a few bytes by caching volatile value
+
+    if ((voltage) && (voltage_is_low)) {
         set_auxrgb_power(0);
         #ifdef USE_AUX1_LED
         set_aux1_power(0);

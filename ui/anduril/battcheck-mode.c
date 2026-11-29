@@ -89,6 +89,8 @@ uint8_t battcheck_state(Event event, uint16_t arg) {
     }
     #endif
 
+
+
     #ifdef USE_AW2016
     // 8H: change Batt Color and POVD brightness
     else if (batt_color_mode && (event == EV_click8_hold)) {
@@ -148,7 +150,7 @@ void battcheck_iter() {
     #endif
 }
 
-#if defined(USE_VOLTAGE_CORRECTION) || defined(USE_POST_OFF_VOLTAGE) || defined(USE_AUX_THRESHOLD_CONFIG)
+#if defined(USE_VOLTAGE_CORRECTION) || defined(USE_POST_OFF_VOLTAGE) || defined(USE_AUX_THRESHOLD_CONFIG) || defined(USE_LVP_CONFIG)
 // the user can adjust the battery measurements... on a scale of 1 to 13
 // 1 = subtract 0.30V
 // 2 = subtract 0.25V
@@ -178,6 +180,12 @@ void voltage_config_save(uint8_t step, uint8_t value) {
         #ifdef USE_POST_OFF_VOLTAGE
         case post_off_voltage_config_step:
             cfg.post_off_voltage = value;
+            break;
+        #endif
+
+        #ifdef USE_LVP_CONFIG
+        case lvp_offset_config_step:
+            cfg.lvp_offset = value;
             break;
         #endif
 

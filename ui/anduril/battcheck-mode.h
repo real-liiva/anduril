@@ -21,6 +21,9 @@ typedef enum {
     #ifdef USE_VOLTAGE_CORRECTION
         voltage_correction_config_step,
     #endif
+    #ifdef USE_LVP_CONFIG
+        lvp_offset_config_step,
+    #endif
     #ifdef USE_POST_OFF_VOLTAGE
         post_off_voltage_config_step,
     #endif

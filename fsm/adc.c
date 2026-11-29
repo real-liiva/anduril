@@ -166,6 +166,71 @@ void v16_force_update() {
 }
 #endif  // #ifdef USE_VOLTAGE16
 
+#ifdef DUAL_VOLTAGE_FLOOR
+
+#ifndef USE_LVP_CONFIG
+#define liion_is_low (voltage < VOLTAGE_LOW)
+#define nimh_is_low (voltage < DUAL_VOLTAGE_LOW_LOW)
+#else
+#define liion_is_low (voltage < (VOLTAGE_LOW - Vto8(20) + Vto8(cfg.lvp_offset)))
+#define nimh_is_low (voltage < (DUAL_VOLTAGE_LOW_LOW - Vto8(10) + Vto8((cfg.lvp_offset>>1)))) //divide LVP offset by two for ni-mh
+#endif
+
+static uint8_t battery_type = 0; //0 - unknown, 1 - 1.5v, 2 - li-ion
+
+static inline void detect_chemistry(){
+    //static uint8_t delay_counter = 0;
+
+    if (!( just_booted || adc_reset || !(voltage) )){
+        // if (delay_counter<10)
+        // {
+        //     delay_counter++;
+        //     return;
+        // } //wait for readings to stabilize
+
+        if ((voltage > DUAL_VOLTAGE_FLOOR)) battery_type = 2;
+        else battery_type = 1;
+    }
+}
+
+bool is_voltage_low(){
+    switch (battery_type)
+    {
+    case 0:
+        detect_chemistry();
+        return false; //still booting, assume all is good
+    case 1:
+        return nimh_is_low;
+    case 2:
+        return liion_is_low;
+    default:
+        break;
+    }
+    return true; //should be unreachable, if somehow a cosmic ray flips a bit in MCU ram, probably is better to emergency shutdown
+}
+
+bool is_voltage_critical(){
+    switch (battery_type)
+    {
+    case 0:
+        detect_chemistry();
+        return false; //still booting, assume all is good
+    case 1:
+        if ((voltage > DUAL_VOLTAGE_FLOOR))
+        {
+            battery_type = 2;
+            return true; //ni-mh only really gets critically damaged if voltage goes negative, but execute emergency shutdown if overdischarged li-ion misidentified as ni-mh
+        }
+        return false;
+    case 2:
+        return (voltage <= VOLTAGE_CRITICAL);
+    default:
+        break;
+    }
+    return true; //should be unreachable, if somehow a cosmic ray flips a bit in MCU ram, probably is better to emergency shutdown
+}
+#endif
+
 static void ADC_voltage_handler() {
     // rate-limit low-voltage warnings to a max of 1 per N seconds
     static uint8_t lvp_timer = 0;
@@ -246,12 +311,10 @@ static void ADC_voltage_handler() {
     }
     
     #ifdef VOLTAGE_CRITICAL
-    #ifndef DUAL_VOLTAGE_FLOOR // TODO: implement this for dual voltage lights, probably along with a dual voltage battery detection method that locks in what type the battery is at turn-on, to prevent anduril from being able to overdischarge a li-ion so low that it thinks it is a ni-mh and stops LVP
-    if (voltage<VOLTAGE_CRITICAL && !adc_reset) //try to prevent catastrophic battery damage if user keeps overriding LVP
+    if (voltage_is_critical && !adc_reset) //try to prevent catastrophic battery damage if user keeps overriding LVP
     {
         emit(EV_emergency_shutdown, 0);
     }
-    #endif
     #endif
 }
 #endif
@@ -417,7 +480,7 @@ static void ADC_temperature_handler() {
             int16_t howmuch = (-BELOW) >> 1;
             // send a notification (unless voltage is low)
             // (LVP and underheat warnings fight each other)
-            if (voltage > (VOLTAGE_LOW + 1))
+            if (!voltage_is_low)
                 emit(EV_temperature_low, howmuch);
         }
     }
@@ -428,7 +491,7 @@ static void ADC_temperature_handler() {
     else {
         // send a notification (unless voltage is low)
         // (LVP and temp-okay events fight each other)
-        if (voltage > VOLTAGE_LOW)
+        if (!voltage_is_low)
             emit(EV_temperature_okay, 0);
     }
 }

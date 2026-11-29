@@ -29,9 +29,23 @@ volatile uint8_t adc_reset = 2;
 #endif
 
 #ifdef DUAL_VOLTAGE_FLOOR
-    #define voltage_is_low  (((voltage < VOLTAGE_LOW) && (voltage > DUAL_VOLTAGE_FLOOR)) || (voltage < DUAL_VOLTAGE_LOW_LOW))
+    bool is_voltage_low();
+
+    #ifdef VOLTAGE_CRITICAL
+    bool is_voltage_critical();
+    #define voltage_is_critical is_voltage_critical()
+    #endif
+    
+    #define voltage_is_low is_voltage_low()
+    //#define voltage_is_low  (((voltage < VOLTAGE_LOW) && (voltage > DUAL_VOLTAGE_FLOOR)) || (voltage < DUAL_VOLTAGE_LOW_LOW)) //TODO: voltage_is_low in dual voltage lights should prob be an is_voltage_low() function call
 #else
+
+    #ifndef USE_LVP_CONFIG
     #define voltage_is_low  (voltage < VOLTAGE_LOW)
+    #else
+    #define voltage_is_low  (voltage < (VOLTAGE_LOW - Vto8(20) + Vto8(cfg.lvp_offset)))
+    #endif
+
 #endif
 
 // has been removed / deprecated except on attiny85
@@ -85,6 +99,10 @@ void low_voltage();
 
 #if defined(VOLTAGE_CRITICAL) || defined(THERM_CRITICAL)
 void emergency_shutdown();
+#endif
+
+#ifndef voltage_is_critical
+#define voltage_is_critical (voltage <= VOLTAGE_CRITICAL)
 #endif
 
 #ifdef USE_BATTCHECK
