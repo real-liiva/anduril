@@ -84,10 +84,12 @@ void adc_deferred() {
     irq_adc = 0;  // event handled
 
     #ifdef USE_PSEUDO_RAND
+    #ifndef USE_XORSHIFT_RNG
     // real-world entropy makes this a true random, not pseudo
     // Why here instead of the ISR?  Because it makes the time-critical ISR
     // code a few cycles faster and we don't need crypto-grade randomness.
     pseudo_rand_seed += mcu_adc_lsb();
+    #endif
     #endif
 
     // the ADC triggers repeatedly when it's on, but we only need to run the

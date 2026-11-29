@@ -156,7 +156,10 @@ uint8_t strobe_state(Event event, uint16_t arg) {
         // un-reverse after 1 second
         if (arg == AUTO_REVERSE_TIME) ramp_direction = 1;
 
+        #ifndef USE_XORSHIFT_RNG
         pseudo_rand_seed += arg;
+        #endif
+
         return EVENT_HANDLED;
     }
     #endif

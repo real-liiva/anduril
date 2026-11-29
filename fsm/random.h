@@ -6,7 +6,9 @@
 
 #ifdef USE_PSEUDO_RAND
 uint8_t pseudo_rand();
+#ifndef USE_XORSHIFT_RNG
 // TODO: test without "volatile", in case it's not needed
 volatile uint8_t pseudo_rand_seed = 0;
+#endif
 #endif
 

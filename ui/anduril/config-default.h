@@ -216,7 +216,7 @@
 #endif
 
 // enable emergency-stops for voltage and temperature to (hopefully) prevent the user from causing catastrophic hardware failure if LVP or thermal limits are continuously overriden
-#if (ROM_SIZE > 10000)
+//#if (ROM_SIZE > 10000)
 
 // critical emergency shutdown threshold in volts * 50, 2.0v, below which critical copper dissolution occurs
 #ifndef VOLTAGE_CRITICAL
@@ -228,7 +228,7 @@
 #define THERM_CRITICAL  85
 #endif
 
-#endif
+//#endif
 
 // if the light has aux LEDs and enough ROM, let the user choose whether
 // the aux LEDs should be on while the main LEDs are on
