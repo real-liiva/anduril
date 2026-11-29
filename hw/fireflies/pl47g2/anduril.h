@@ -62,6 +62,7 @@
 #define USE_SMOOTH_STEPS
 
 // too big, turn off extra features
+#undef VOLTAGE_CRITICAL //not needed on non-boost lights anyway
 #undef USE_TACTICAL_MODE
-#undef USE_SOS_MODE
+//#undef USE_SOS_MODE
 

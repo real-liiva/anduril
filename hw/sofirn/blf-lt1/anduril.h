@@ -87,6 +87,9 @@
 //#undef BLINK_AT_RAMP_CEIL
 #endif
 
+// enable extra features
+#define USE_SMOOTH_STEPS
+
 // too big, turn off extra features
 //#undef USE_STEPPED_TINT_RAMPING
 #undef USE_MOMENTARY_MODE
@@ -96,7 +99,7 @@
 //#undef USE_BEACON_MODE
 //#undef USE_RAMP_SPEED_CONFIG
 //#undef USE_RAMP_AFTER_MOON_CONFIG
-#undef USE_2C_STYLE_CONFIG
+//#undef USE_2C_STYLE_CONFIG
 //#undef USE_VOLTAGE_CORRECTION
 //#undef USE_CHANNEL_PER_STROBE
 // party strobe, tac strobe, lightning, candle, bike

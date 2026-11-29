@@ -58,7 +58,7 @@
 // too big, turn off extra features
 #undef USE_MOMENTARY_MODE
 #undef USE_TACTICAL_MODE
-#undef USE_SOS_MODE
+//#undef USE_SOS_MODE
 //#undef USE_RAMP_AFTER_MOON_CONFIG
 //#undef USE_RAMP_SPEED_CONFIG
 //#undef USE_VOLTAGE_CORRECTION

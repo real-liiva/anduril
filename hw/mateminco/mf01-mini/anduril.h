@@ -64,14 +64,15 @@
 // enable extra features
 #define USE_SMOOTH_STEPS
 
-// too big, turn off extra features
+// too big, turn off extra features (this light is in dire need of a unified ramp table)
 #define USE_SOFT_FACTORY_RESET
+#define USE_MINIMAL_VERSION_CHECK
 //#undef USE_SIMPLE_UI
 #undef USE_TACTICAL_MODE
 #undef USE_SOS_MODE
 #undef USE_BEACON_MODE
 #undef USE_RAMP_AFTER_MOON_CONFIG
 //#undef USE_RAMP_SPEED_CONFIG
-#undef USE_VOLTAGE_CORRECTION
+//#undef USE_VOLTAGE_CORRECTION
 //#undef USE_2C_STYLE_CONFIG
 

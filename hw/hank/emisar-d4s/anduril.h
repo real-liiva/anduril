@@ -36,7 +36,10 @@
 #define MIN_THERM_STEPDOWN 60  // lowest value it'll step down to
 #define THERM_FASTER_LEVEL (RAMP_SIZE-20)  // don't throttle back faster when high
 
+// enable extra features
+#define USE_SMOOTH_STEPS
 
 // too big, turn off extra features
 #undef USE_TACTICAL_MODE
+#undef VOLTAGE_CRITICAL //not needed on non-boost lights anyway
 

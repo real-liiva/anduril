@@ -219,14 +219,11 @@
 //#if (ROM_SIZE > 10000)
 
 // critical emergency shutdown threshold in volts * 50, 2.0v, below which critical copper dissolution occurs
-#ifndef VOLTAGE_CRITICAL
 #define VOLTAGE_CRITICAL  Vto8(200)
-#endif
 
 // critical emergency shutdown temperature to prevent battery thermal runaway risk and guaranteed emitter damage
-#ifndef THERM_CRITICAL
 #define THERM_CRITICAL  85
-#endif
+
 
 //#endif
 
@@ -241,6 +238,11 @@
 // if there's tint ramping, allow user to set it smooth or stepped
 #define USE_STEPPED_TINT_RAMPING
 #define DEFAULT_TINT_RAMP_STYLE 0  // smooth
+
+// Use xorshift prng on T85, saves a few bytes and doesn't seem to affect cangle and lightning modes too bad
+#if (ROM_SIZE < 10000)
+#define USE_XORSHIFT_RNG
+#endif
 
 // Use "smooth steps" to soften on/off and step changes
 // on MCUs with enough room for extra stuff like this
