@@ -77,6 +77,13 @@
 #define MIN_THERM_STEPDOWN  60   // similar to single amc7135 in a 3V light
 
 //***************************************
+//**          USER INTERFACE           **
+//***************************************
+
+#define BLINK_BRIGHTNESS 30
+#define BLINK_ONCE_TIME 15
+
+//***************************************
 //**       AUX LEDs and MISC           **
 //***************************************
 
