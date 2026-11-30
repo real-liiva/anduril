@@ -50,14 +50,14 @@ const PROGMEM uint8_t voltage_colors[] = {
     Vto8(160), 7, // R+G+B
     Vto8(200), 0, // black
     #endif
-    // li-ion voltages
-    Vto8(290), 0, // black
-    Vto8(300), 1, // R
-    Vto8(330), 2, // R+G
-    Vto8(350), 3, //   G
-    Vto8(370), 4, //   G+B
-    Vto8(390), 5, //     B
-    Vto8(410), 6, // R + B
+    // li-ion voltages, percentages based approximately on RS50 discharged at 1C
+    VOLTAGE_LOW, 0, // black
+    VOLTAGE_RED, 1, // R, 10%
+    Vto8(330), 2, // R+G, 25%, time to charge
+    Vto8(360), 3, //   G, 50%
+    Vto8(380), 4, //   G+B, 60%
+    Vto8(400), 5, //     B, 80%
+    Vto8(410), 6, // R + B, 100%
     Vto8(440), 7, // R+G+B  // skip; looks too similar to G+B
       255, 7, // R+G+B
 };

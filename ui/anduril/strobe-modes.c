@@ -261,7 +261,7 @@ inline void police_color_strobe_iter() {
 #ifdef USE_LIGHTNING_MODE
 inline void lightning_storm_iter() {
     // one iteration of main loop()
-    int16_t brightness;
+    uint8_t brightness;
     uint16_t rand_time;
 
     // turn the emitter on at a random level,
@@ -281,7 +281,7 @@ inline void lightning_storm_iter() {
     while(brightness > 1) {
         nice_delay_ms(rand_time);
         brightness -= stepdown;
-        if (brightness < 0) brightness = 0;
+        if (brightness > MAX_LEVEL) brightness = 0; //detect underflow
         set_level(brightness);
         /*
            if ((brightness < MAX_LEVEL/2) && (! (pseudo_rand() & 15))) {

@@ -23,11 +23,15 @@ void set_level_zero() {
 }
 
 uint8_t PWM_GET_NEW(const PWM_DATATYPE* channel, uint8_t level){
-    if (channel==pwm1_levels)
+    if (channel == pwm1_levels)
     {
-        if (level>=MAX_1x7135-1) return 255*(level!=RAMP_SIZE);
+        if (level>=MAX_1x7135-1) return 255*(level!=RAMP_SIZE); // return full PWM for all FET levels except full turbo
+        else return pgm_read_byte(channel+level);
+    } else
+    {
+        if (level>=MAX_1x7135) return pgm_read_byte(channel-MAX_1x7135+level);
+        else return 0;
     }
-    return pgm_read_byte(channel+level);
 }
 
 // TODO: implement delta-sigma modulation for better low modes
