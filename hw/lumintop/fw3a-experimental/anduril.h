@@ -46,12 +46,14 @@
 
 // enable extra features
 #define USE_SMOOTH_STEPS
+#define USE_SMOOTH_BEACON
 
 // can't reset the normal way because power is connected before the button
 #define USE_SOFT_FACTORY_RESET
 
 // too big, turn off extra features
 #undef VOLTAGE_CRITICAL
+//#undef USE_LVP_CONFIG
 //#undef USE_TACTICAL_MODE
 //#undef USE_SOS_MODE
 

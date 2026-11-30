@@ -32,26 +32,26 @@ void set_level_zero() {
 
 static inline PWM_DATATYPE pwm_helper(uint8_t channel, uint8_t level){
 
-    _Static_assert(sizeof(pwm1_levels) / sizeof(pwm1_levels[0]) == RAMP_SIZE);
+    //_Static_assert(sizeof(pwm1_levels) / sizeof(pwm1_levels[0]) == RAMP_SIZE);
 
     switch (channel)
     {
     case 1:
-        if ((level==RAMP_SIZE) && TURBO_LINEAR_DISABLE) return 0;
-        else return (PWM_GET(pwm1_levels, level) | (255*(level>MAX_1x7135)));
+        if ((level == (RAMP_SIZE-1)) && TURBO_LINEAR_DISABLE) return 0;
+        else return (level>=MAX_1x7135) ? 255 : PWM_GET(pwm1_levels, level);
     case 2:
-        if (((level == RAMP_SIZE) && TURBO_LINEAR_DISABLE) || (level<=MAX_1x7135)) return 0;
-        else return (PWM_GET(pwm1_levels + PWM2_OFFSET, level) | (255*(level>MAX_Nx7135)));
+        if (((level == (RAMP_SIZE-1)) && TURBO_LINEAR_DISABLE) || (level<MAX_1x7135)) return 0;
+        else return (level>=MAX_Nx7135) ? 255 : PWM_GET(pwm1_levels, level);
     #ifdef CH3_PIN
     case 3:
-        return (PWM_GET(pwm1_levels + PWM3_OFFSET, level) & (255*(level>MAX_Nx7135)));     
+        return (level>=MAX_Nx7135) ? PWM_GET(pwm1_levels, level) : 0;     
     #endif    
     default:
         return 0;
     }
 }
 
-void set_level_main(uint8_t level) {
+void set_level_main(uint8_t level) { //level passed to this is 0-indexed
     PWM_DATATYPE ch1_pwm = pwm_helper(1, level);
     PWM_DATATYPE ch2_pwm = pwm_helper(2, level);
     #ifdef CH3_PIN

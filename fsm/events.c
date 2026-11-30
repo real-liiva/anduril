@@ -117,7 +117,8 @@ uint8_t nice_delay_ms(uint16_t ms) {
         return 1;
     }
     */
-    while(ms-- > 0) {
+
+    do {
         if (nice_delay_interrupt) {
             return 0;
         }
@@ -161,27 +162,28 @@ uint8_t nice_delay_ms(uint16_t ms) {
         // (otherwise, a new state's EV_enter runs before the old state's
         //  loop() has finished, and things can get weird)
         process_emissions();
-    }
+        ms--;
+    } while(ms); //do while produces smaller code, but breaks if ms==0
     return 1;
 }
 
 #ifdef USE_DYNAMIC_UNDERCLOCKING
 void delay_4ms(uint8_t ms) {
-    while(ms-- > 0) {
+    do {
         // underclock MCU to save power
         clock_prescale_set(clock_div_4);
         // wait
         _delay_loop_2(BOGOMIPS*98/100);
         // restore regular clock speed
         clock_prescale_set(clock_div_1);
-    }
+    } while (--ms);
 }
 #else
 void delay_4ms(uint8_t ms) {
-    while(ms-- > 0) {
+    do {
         // wait
         _delay_loop_2(BOGOMIPS*398/100);
-    }
+    } while (--ms);
 }
 #endif
 /*

@@ -6,7 +6,6 @@
 
 #include "fsm/main.h"
 
-
 int main() {
     // Don't allow interrupts while booting
     cli();

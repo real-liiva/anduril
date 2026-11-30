@@ -47,6 +47,7 @@ uint8_t blink_digit(uint8_t num) {
         #ifdef BLINK_CHANNEL
             channel_mode = old_channel;
         #endif
+
         nice_delay_ms(ontime);
 
         #ifdef BLINK_CHANNEL
@@ -68,7 +69,10 @@ uint8_t blink_digit(uint8_t num) {
 #ifdef USE_LONG_BLINK_FOR_NEGATIVE_SIGN
 void blink_negative() {
     // "negative" symbol gets a single long blink
-    uint8_t ontime = BLINK_SPEED * 2 / 12;
+    const uint8_t ontime = BLINK_SPEED * 2 / 12;
+
+    _Static_assert(ontime!=0);
+
     set_level(BLINK_BRIGHTNESS);
     nice_delay_ms(ontime * 3);
     set_level(0);

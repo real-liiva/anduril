@@ -11,7 +11,7 @@ uint8_t batt_color_mode = 0;
 uint8_t battcheck_state(Event event, uint16_t arg);
 void battcheck_iter();
 
-#if defined(USE_VOLTAGE_CORRECTION) || defined(USE_POST_OFF_VOLTAGE) || defined(USE_AUX_THRESHOLD_CONFIG)
+#if defined(USE_VOLTAGE_CORRECTION) || defined(USE_POST_OFF_VOLTAGE) || defined(USE_AUX_THRESHOLD_CONFIG) || defined(USE_LVP_CONFIG)
 void voltage_config_save(uint8_t step, uint8_t value);
 uint8_t voltage_config_state(Event event, uint16_t arg);
 #endif

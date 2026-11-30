@@ -50,6 +50,4 @@
 #undef THERM_FASTER_LEVEL
 #define THERM_FASTER_LEVEL 130
 
-// without the 3rd channel, extra features can fit
-#define USE_SMOOTH_BEACON
 

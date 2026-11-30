@@ -21,6 +21,9 @@ void factory_reset() {
     #ifdef FACTORY_RESET_WARN_CHANNEL
     set_channel_mode(FACTORY_RESET_WARN_CHANNEL);
     #endif
+
+    _Static_assert((SPLODEY_TIME_PER_STEP/8)>0);
+
     for (bright=0; bright<SPLODEY_STEPS; bright++) {
         set_level(bright);
         nice_delay_ms(SPLODEY_TIME_PER_STEP/2);

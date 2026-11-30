@@ -25,6 +25,7 @@ inline void version_check_iter() {
                 set_level((frame&1) << 5);
                 nice_delay_ms(16);
             }
+            _Static_assert((BLINK_SPEED * 8 / 12)>0);
             nice_delay_ms(BLINK_SPEED * 8 / 12);
         }
         nice_delay_ms(300);

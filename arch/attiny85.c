@@ -12,6 +12,26 @@
 inline void mcu_setup() {
 }
 
+// // barebones startup
+
+// asm (
+//     ".section .vectors, \"ax\", @progbits \n\t"
+//     ".global __vectors\n\t"
+//     "__vectors:\n\t"
+//     "rjmp main\n\t" //reset
+//     "rjmp 0x0000\n\t"
+//     "rjmp __vector_2\n\t" //PCINT0_vect
+//     "rjmp 0x0000\n\t"
+//     "rjmp 0x0000\n\t"
+//     "rjmp 0x0000\n\t"
+//     "rjmp 0x0000\n\t"
+//     "rjmp __vector_8\n\t" //ADC_vect
+//     "rjmp 0x0000\n\t"
+//     "rjmp 0x0000\n\t"
+//     "rjmp 0x0000\n\t"
+//     "rjmp __vector_12\n\t" //WDT_vect
+// );
+
 ////////// default hw_setup() //////////
 
 // FIXME: fsm/main should call hwdef_setup(), not hw_setup,

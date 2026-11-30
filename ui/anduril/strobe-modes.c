@@ -218,6 +218,7 @@ inline void party_tactical_strobe_mode_iter(uint8_t st) {
     #ifdef USE_PARTY_STROBE_MODE
     else if (st == party_strobe_e) {  // party strobe
         #ifdef PARTY_STROBE_ONTIME
+        _Static_assert(PARTY_STROBE_ONTIME>0);
         nice_delay_ms(PARTY_STROBE_ONTIME);
         #else
         if (del < 42) delay_zero();
@@ -267,7 +268,7 @@ inline void lightning_storm_iter() {
     // turn the emitter on at a random level,
     // for a random amount of time between 1ms and 32ms
     //rand_time = 1 << (pseudo_rand() % 7);
-    rand_time = pseudo_rand() & 63;
+    rand_time = (1 | pseudo_rand()) & 63;
     brightness = 1 << (pseudo_rand() % 7);  // 1, 2, 4, 8, 16, 32, 64
     brightness += 1 << (pseudo_rand() % 5);  // 2 to 80 now
     brightness += pseudo_rand() % brightness;  // 2 to 159 now (w/ low bias)
@@ -278,7 +279,7 @@ inline void lightning_storm_iter() {
     // decrease the brightness somewhat more gradually, like lightning
     uint8_t stepdown = brightness >> 3;
     if (stepdown < 1) stepdown = 1;
-    while(brightness > 1) {
+    do {
         nice_delay_ms(rand_time);
         brightness -= stepdown;
         if (brightness > MAX_LEVEL) brightness = 0; //detect underflow
@@ -293,7 +294,7 @@ inline void lightning_storm_iter() {
             nice_delay_ms(rand_time);
             set_level(brightness>>1);
         }
-    }
+    } while (brightness);
 
     // turn the emitter off,
     // for a random amount of time between 1ms and 8192ms
