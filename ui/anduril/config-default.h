@@ -145,7 +145,7 @@
 
 // battery is low but not critical
 #ifndef VOLTAGE_RED
-#define VOLTAGE_RED  Vto8(300)
+#define VOLTAGE_RED  Vto8(330)
 #endif
 
 // battery readout style (pick one)
