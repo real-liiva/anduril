@@ -22,32 +22,36 @@ void set_level_zero() {
     CH2_PWM = 0;
 }
 
-uint8_t PWM_GET_NEW(const PWM_DATATYPE* channel, uint8_t level){
-    if (channel == pwm1_levels)
+// TODO: implement delta-sigma modulation for better low modes
+
+static inline PWM_DATATYPE pwm_helper(uint8_t channel, uint8_t level){
+
+    _Static_assert(sizeof(pwm1_levels) / sizeof(pwm1_levels[0]) == RAMP_SIZE);
+
+    switch (channel)
     {
-        if (level>=MAX_1x7135-1) return 255*(level!=RAMP_SIZE); // return full PWM for all FET levels except full turbo
-        else return pgm_read_byte(channel+level);
-    } else
-    {
-        if (level>=MAX_1x7135) return pgm_read_byte(channel-MAX_1x7135+level);
-        else return 0;
+    case 1:
+        if ((level == (RAMP_SIZE-1)) && TURBO_LINEAR_DISABLE) return 0;
+        else return (level>=MAX_1x7135) ? 255 : PWM_GET(pwm1_levels, level);
+    case 2:
+        return (level>=MAX_1x7135) ? PWM_GET(pwm1_levels, level) : 0; 
+    default:
+        return 0;
     }
 }
 
-// TODO: implement delta-sigma modulation for better low modes
-
 // single set of LEDs with 2 stacked power channels, FET+1
 void set_level_main(uint8_t level) {
-    PWM_DATATYPE ch1_pwm = PWM_GET(pwm1_levels, level);
-    PWM_DATATYPE ch2_pwm = PWM_GET(pwm2_levels, level);
+    PWM_DATATYPE ch1_pwm = pwm_helper(1, level);
+    PWM_DATATYPE ch2_pwm = pwm_helper(2, level);
 
     CH1_PWM = ch1_pwm;
     CH2_PWM = ch2_pwm;
 }
 
 bool gradual_tick_main(uint8_t gt) {
-    PWM_DATATYPE pwm1 = PWM_GET(pwm1_levels, gt);
-    PWM_DATATYPE pwm2 = PWM_GET(pwm2_levels, gt);
+    PWM_DATATYPE pwm1 = pwm_helper(1, gt);
+    PWM_DATATYPE pwm2 = pwm_helper(2, gt);
 
     GRADUAL_ADJUST_STACKED(pwm1, CH1_PWM, PWM_TOP_INIT);
     GRADUAL_ADJUST_SIMPLE (pwm2, CH2_PWM);
