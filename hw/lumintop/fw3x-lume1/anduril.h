@@ -83,3 +83,10 @@
 // can't reset the normal way because power is connected before the button
 #define USE_SOFT_FACTORY_RESET
 
+// This driver has a habit of crashing and corrupting the EEPROM at low voltages
+#undef VOLTAGE_CRITICAL
+#define VOLTAGE_CRITICAL Vto8(255)
+
+#undef VOLTAGE_LOW
+#define VOLTAGE_LOW  Vto8(275) //increase default lvp so that the user cannot set LVP under emergency stop threshold
+
