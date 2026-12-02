@@ -24,6 +24,10 @@ uint8_t candle_mode_state(Event event, uint16_t arg) {
     static uint8_t candle_wave2_depth       = CANDLE_WAVE2_MAXDEPTH * CANDLE_AMPLITUDE / 100;
     static uint8_t candle_wave3_depth       = CANDLE_WAVE3_MAXDEPTH * CANDLE_AMPLITUDE / 100;
     static uint8_t candle_mode_brightness = 24;
+    
+    // uint8_t step_size;
+    // if (cfg.ramp_style) { step_size = ramp_discrete_step_size; }
+    // else { step_size = 1; }
 
     #ifdef USE_SUNSET_TIMER
     // let the candle "burn out" and shut itself off
