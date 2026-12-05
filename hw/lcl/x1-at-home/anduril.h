@@ -1,11 +1,6 @@
-// Hank Emisar/Noctigon Lume-X1 config options for Anduril
-// Copyright (C) 2017-2026 Selene ToyKeeper
-//               2022-2024 Loneoceans
-// SPDX-License-Identifier: GPL-3.0-or-later
-#pragma once
+// Convoy S21E boost driver config options for Anduril
 
-// For flashlights using the Loneoceans Lume-X1-40W boost driver (AVR32DD20)
-// - Same firmware for 6V, 9V, or 12V configs
+#pragma once
 
 #define HWDEF_H  lcl/x1-at-home/hwdef.h
 

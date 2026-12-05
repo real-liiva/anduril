@@ -1,7 +1,5 @@
-// hardware definitions for hank-lume-x1
-// Copyright (C) 2017-2026 Selene ToyKeeper
-//               2021-2024 loneoceans
-// SPDX-License-Identifier: GPL-3.0-or-later
+// hardware definitions for S21E boost
+
 #pragma once
 
 /*  Simon's "we have Lume X1 at home"
@@ -98,17 +96,17 @@ enum channel_modes_e {
     not visible to a human eye.  Mostly, it's useful for preventing preflash.
 */
 
-// For UDR Path 1 (firefly mode) - PA7
-#define LED_PATH1_PIN   PIN7_bm
-#define LED_PATH1_PORT  PORTA_OUT
+// // For UDR Path 1 (firefly mode) - PA7
+// #define LED_PATH1_PIN   PIN7_bm
+// #define LED_PATH1_PORT  PORTA_OUT
 
-// For UDR Path 2 (low mode) - PA6
-#define LED_PATH2_PIN   PIN6_bm
-#define LED_PATH2_PORT  PORTA_OUT
+// // For UDR Path 2 (low mode) - PA6
+// #define LED_PATH2_PIN   PIN6_bm
+// #define LED_PATH2_PORT  PORTA_OUT
 
-// For UDR Path 3 (high mode) - PA5
-#define LED_PATH3_PIN   PIN5_bm
-#define LED_PATH3_PORT  PORTA_OUT
+// // For UDR Path 3 (high mode) - PA5
+// #define LED_PATH3_PIN   PIN5_bm
+// #define LED_PATH3_PORT  PORTA_OUT
 
 
 // this light has RGB aux LEDs
