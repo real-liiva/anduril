@@ -22,7 +22,7 @@
 volatile uint8_t adc_reset = 2;
 #endif
 
-#ifdef USE_LVP
+#ifdef USE_LVP //TODO: a lot of what is gated behind this ifdef is also needed for temperature regulation and ADC functions in general
 // default 10 seconds between low-voltage warning events
 #ifndef VOLTAGE_WARNING_SECONDS
 #define VOLTAGE_WARNING_SECONDS 10

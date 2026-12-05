@@ -188,6 +188,7 @@ inline void mcu_wdt_active() {
     //sei();                          // Enable interrupts
 }
 
+#ifdef TICK_DURING_STANDBY
 inline void mcu_wdt_standby() {
     // interrupt slower
     //cli();                          // Disable interrupts
@@ -196,6 +197,7 @@ inline void mcu_wdt_standby() {
     WDTCR = (1<<WDIE) | STANDBY_TICK_SPEED; // Enable interrupt every so often
     //sei();                          // Enable interrupts
 }
+#endif
 
 inline void mcu_wdt_stop() {
     //cli();                          // Disable interrupts

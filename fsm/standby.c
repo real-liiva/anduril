@@ -88,14 +88,18 @@ void sleep_until_eswitch_pressed()
 
     // don't lowpass immediately after waking
     // also, reset thermal history
+    #ifdef USE_LVP
     adc_reset = 2;
+    #endif
 
     // go back to normal running mode
     // PCINT not needed any more, and can cause problems if on
     // (occasional reboots on wakeup-by-button-press)
     PCINT_off();
     // restore normal awake-mode interrupts
+    #ifdef USE_LVP
     ADC_on();
+    #endif
     WDT_on();
 }
 

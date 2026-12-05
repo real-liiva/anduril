@@ -13,10 +13,11 @@ void auto_clock_speed();
     #define BLINK_ONCE_TIME 10
 #endif
 
+#ifndef BLINK_BRIGHTNESS
+    #define BLINK_BRIGHTNESS (MAX_LEVEL/6)
+#endif
+
 #if defined(USE_BLINK_NUM) || defined(USE_BLINK_DIGIT)
-    #ifndef BLINK_BRIGHTNESS
-        #define BLINK_BRIGHTNESS (MAX_LEVEL/6)
-    #endif
     #if defined(USE_CFG) && defined(DEFAULT_BLINK_CHANNEL)
         #define BLINK_CHANNEL cfg.blink_channel
     #elif defined(DEFAULT_BLINK_CHANNEL)

@@ -197,12 +197,14 @@ inline void mcu_wdt_active() {
     RTC.PITCTRLA = RTC_PERIOD_CYC512_gc | RTC_PITEN_bm;
 }
 
+#ifdef TICK_DURING_STANDBY
 inline void mcu_wdt_standby() {
     RTC.PITINTCTRL = RTC_PI_bm;   // enable the Periodic Interrupt
     while (RTC.PITSTATUS > 0) {}  // make sure the register is ready to be updated
     // Set period (64 Hz / STANDBY_TICK_SPEED = 8 Hz), enable the PI Timer
     RTC.PITCTRLA = (1<<6) | (STANDBY_TICK_SPEED<<3) | RTC_PITEN_bm;
 }
+#endif
 
 inline void mcu_wdt_stop() {
     while (RTC.PITSTATUS > 0) {}  // make sure the register is ready to be updated

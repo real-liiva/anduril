@@ -64,9 +64,11 @@ uint8_t tactical_state(Event event, uint16_t arg) {
         }
         return EVENT_HANDLED;
     }
+    #ifdef TICK_DURING_STANDBY
     else if (event == EV_sleep_tick) {
         return lockout_state(event, arg);
     }
+    #endif
 
     // handle 3C here to prevent changing channel modes unintentionally
     if (event == EV_3clicks) {

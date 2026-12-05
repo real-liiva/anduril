@@ -223,10 +223,12 @@ inline void mcu_wdt_active() {
     WDTCSR = (1<<WDIE);             // Enable interrupt every 16ms
 }
 
+#ifdef TICK_DURING_STANDBY
 inline void mcu_wdt_standby() {
     wdt_reset();                    // Reset the WDT
     WDTCSR = (1<<WDIE) | STANDBY_TICK_SPEED;
 }
+#endif
 
 inline void mcu_wdt_stop() {
     cli();                // needed because CCP, below
