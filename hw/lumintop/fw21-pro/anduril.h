@@ -17,4 +17,6 @@
 #define MAX_1x7135           32
 #define MAX_Nx7135           66
 
+#undef USE_TACTICAL_MODE
+
 
