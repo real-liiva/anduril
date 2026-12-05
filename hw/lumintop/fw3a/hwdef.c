@@ -32,7 +32,7 @@ void set_level_zero() {
 
 static inline PWM_DATATYPE pwm_helper(uint8_t channel, uint8_t level){
 
-    //_Static_assert(sizeof(pwm1_levels) / sizeof(pwm1_levels[0]) == RAMP_SIZE);
+    _Static_assert(sizeof(pwm1_levels) / sizeof(pwm1_levels[0]) == RAMP_SIZE);
 
     switch (channel)
     {
