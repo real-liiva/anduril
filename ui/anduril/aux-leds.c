@@ -110,6 +110,9 @@ RGB_t voltage_to_rgb_t (rgb_uint_t brightness) {
 void rgb_led_update(uint8_t mode, uint16_t arg) {
     static uint8_t rainbow = 0;  // track state of rainbow mode
     static uint8_t frame = 0;  // track state of animation mode
+    #if defined(USE_AUXRGB_LEDS) && defined(USE_AUX1_LED)
+    static uint8_t auxset_frame = 0; // track state of setting button only mode
+    #endif
 
     // turn off aux LEDs when battery is empty
     // (but if voltage==0, that means we just booted and don't know yet)
@@ -171,6 +174,26 @@ void rgb_led_update(uint8_t mode, uint16_t arg) {
         }
         actual_color = pgm_read_byte(colors + rainbow);
     }
+    #if defined(USE_AUXRGB_LEDS) && defined(USE_AUX1_LED)
+    else if (color == aux_rgb_none_e)
+    {
+        if (setting_rgb_mode_now)
+        {
+            uint8_t speed = 0x07;
+
+            actual_color = pgm_read_byte(colors + 6); //white
+
+            if (auxset_frame == 1) pattern = 1;
+            if (auxset_frame == 2) actual_color = 0;
+
+            if (0 == (arg & speed)){
+                auxset_frame = (auxset_frame + 1) % 3;
+            }
+        } else auxset_frame = 0; //0-2 normally, 0 - high white, 1 - low white, 2 - black
+        
+        // actual color is already 0;
+    }
+    #endif
     else {  // voltage
         // show actual voltage while asleep...
         if (go_to_standby) {
@@ -220,12 +243,20 @@ void rgb_led_update(uint8_t mode, uint16_t arg) {
         #ifdef USE_AW2016
             case aux_aw2016_breathing_e:
             case aux_aw2016_breathing_fast_e:
+                animated = true;
+                result = actual_color;
+                #ifdef AUX1_LED_ALWAYS_HIGH
+                button_led_result = 2;
+                #elif defined(USE_AUX1_LED)
+                button_led_result = 1;
+                #endif
+                break;
             case aux_aw2016_breathing_heavy_e:
             case aux_aw2016_rainbow_hi_e:
                 animated = true;
                 result = actual_color;
                 #ifdef USE_AUX1_LED
-                button_led_result = 1;
+                button_led_result = 2;
                 #endif
                 break;
         #endif  // #ifdef USE_AW2016
@@ -238,7 +269,7 @@ void rgb_led_update(uint8_t mode, uint16_t arg) {
     }
 
     #ifdef USE_AW2016
-        if (animated) aw2016_animation_do(pattern, result);
+        if (animated && actual_color) aw2016_animation_do(pattern, result); //exit animation if in none color mode
         else
     #endif
     set_auxrgb_power(result);
