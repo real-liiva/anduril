@@ -221,7 +221,7 @@ void rgb_led_update(uint8_t mode, uint16_t arg) {
             case aux_aw2016_breathing_e:
             case aux_aw2016_breathing_fast_e:
             case aux_aw2016_breathing_heavy_e:
-            //case aux_aw2016_rainbow_e:
+            case aux_aw2016_rainbow_hi_e:
                 animated = true;
                 result = actual_color;
                 #ifdef USE_AUX1_LED

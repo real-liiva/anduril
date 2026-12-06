@@ -80,7 +80,7 @@ typedef enum {
         aux_aw2016_breathing_e,
         aux_aw2016_breathing_fast_e,
         aux_aw2016_breathing_heavy_e,
-        //aux_aw2016_rainbow_e,
+        aux_aw2016_rainbow_hi_e,
     #endif
     #ifdef TICK_DURING_STANDBY
         aux_blinking_e,

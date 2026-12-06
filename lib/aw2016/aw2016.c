@@ -332,7 +332,7 @@ static void aw2016_set_global_pwm (uint8_t pwm) {
 void aw2016_animation_do (uint8_t pattern, uint8_t color) {
     // don't interrupt if animation is already correct
     if ((pattern == aw2016_animation_running)
-        && (color == aw2016_animation_color)) return;
+        && ((color == aw2016_animation_color) || (aw2016_animation_running == aux_aw2016_rainbow_hi_e))) return;
 
     // wake up
     if (! aw2016_animation_running) {
@@ -357,14 +357,25 @@ void aw2016_animation_do (uint8_t pattern, uint8_t color) {
             pwm = 255;
             speed = 0x75;
             break;
-        //case aux_aw2016_rainbow_e:
-        //    break;
+        case aux_aw2016_rainbow_hi_e:
+            current = cfg.aw2016_level_hi;
+            pwm = 255;
+            speed = 0;
+            break;
     }
 
     // update pattern
     if (pattern != aw2016_animation_running) {
-        aw2016_set_ramp_current(current);
-        aw2016_breathe(color, speed, pwm);
+        if ((pattern == aux_aw2016_rainbow_hi_e) || (aw2016_animation_running == aux_aw2016_rainbow_hi_e))
+        {
+            aw2016_init(); //this sinful mode demands a reset of the chip
+            aw2016_wake();
+            if (aw2016_animation_running == aux_aw2016_rainbow_hi_e) aw2016_enable_leds(); //exiting smooth rainbow
+        }
+        
+        aw2016_set_ramp_current(current);        
+        if (pattern != aux_aw2016_rainbow_hi_e) aw2016_breathe(color, speed, pwm);
+        else aw2016_rainbow_blend();
     }
     // update color but not pattern
     else {

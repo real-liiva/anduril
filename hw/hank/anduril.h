@@ -28,7 +28,7 @@
         auxrgb_cfg_byte(aux_blinking_e, aux_rgb_voltage_e)
 #endif
 // half a second per color in rainbow mode
-//#define RGB_RAINBOW_SPEED 0x03
+#define RGB_RAINBOW_SPEED 0x03
 
 // Allow 3C (or 6C) in Simple UI (toggle smooth or stepped ramping)
 #define USE_SIMPLE_UI_RAMPING_TOGGLE
