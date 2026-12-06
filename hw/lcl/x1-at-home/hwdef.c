@@ -46,10 +46,10 @@ void set_level_zero() {
     BST_ENABLE_PORT &= ~(1 << BST_ENABLE_PIN);
     is_boost_currently_on = 0;
 
-    // turn off all UDR paths
-    LED_PATH1_PORT &= ~LED_PATH1_PIN;
-    LED_PATH2_PORT &= ~LED_PATH2_PIN;
-    LED_PATH3_PORT &= ~LED_PATH3_PIN;
+    // // turn off all UDR paths
+    // LED_PATH1_PORT &= ~LED_PATH1_PIN;
+    // LED_PATH2_PORT &= ~LED_PATH2_PIN;
+    // LED_PATH3_PORT &= ~LED_PATH3_PIN;
 
     // turn off PWM for aux RGB
     disable_auxrgb_pwm();
@@ -75,8 +75,8 @@ void set_level_udr(uint8_t level) {
     DAC_LVL  = dac_lvl;
     DAC_VREF = dac_vref;
 
-    // ... and the power paths
-    set_power_path(level);
+    // // ... and the power paths
+    // set_power_path(level);
 }
 
 // handles dynamic Vref used in the ramp tables
@@ -105,29 +105,29 @@ bool gradual_tick_main(uint8_t gt) {
     return false;  // not done yet
 }
 
-// handles dynamic power pathways based on threshold levels
-void set_power_path(uint8_t ramp_level) {
-    ramp_level ++;  // convert to 1-based indexing
+// // handles dynamic power pathways based on threshold levels
+// void set_power_path(uint8_t ramp_level) {
+//     ramp_level ++;  // convert to 1-based indexing
 
-    if (ramp_level >= LED_PATH3_PIN_LEVEL_MIN) {
-        // high mode
-        LED_PATH1_PORT |=  LED_PATH1_PIN;
-        LED_PATH2_PORT |=  LED_PATH2_PIN;
-        LED_PATH3_PORT |=  LED_PATH3_PIN;
-    }
-    else if (ramp_level >= LED_PATH2_PIN_LEVEL_MIN) {
-        // low mode
-        LED_PATH1_PORT |=  LED_PATH1_PIN;
-        LED_PATH2_PORT |=  LED_PATH2_PIN;
-        LED_PATH3_PORT &= ~LED_PATH3_PIN;
-    }
-    else if (ramp_level >= LED_PATH1_PIN_LEVEL_MIN) {
-        // firefly mode
-        LED_PATH1_PORT |=  LED_PATH1_PIN;
-        LED_PATH2_PORT &= ~LED_PATH2_PIN;
-        LED_PATH3_PORT &= ~LED_PATH3_PIN;
-    }
-}
+//     if (ramp_level >= LED_PATH3_PIN_LEVEL_MIN) {
+//         // high mode
+//         LED_PATH1_PORT |=  LED_PATH1_PIN;
+//         LED_PATH2_PORT |=  LED_PATH2_PIN;
+//         LED_PATH3_PORT |=  LED_PATH3_PIN;
+//     }
+//     else if (ramp_level >= LED_PATH2_PIN_LEVEL_MIN) {
+//         // low mode
+//         LED_PATH1_PORT |=  LED_PATH1_PIN;
+//         LED_PATH2_PORT |=  LED_PATH2_PIN;
+//         LED_PATH3_PORT &= ~LED_PATH3_PIN;
+//     }
+//     else if (ramp_level >= LED_PATH1_PIN_LEVEL_MIN) {
+//         // firefly mode
+//         LED_PATH1_PORT |=  LED_PATH1_PIN;
+//         LED_PATH2_PORT &= ~LED_PATH2_PIN;
+//         LED_PATH3_PORT &= ~LED_PATH3_PIN;
+//     }
+// }
 
 
 ///// RGB aux PWM stuff

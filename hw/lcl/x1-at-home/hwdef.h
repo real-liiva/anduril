@@ -24,7 +24,7 @@
     - PA3 / PP20 - AUX B LED
 */
 
-#define HWDEF_C  hank/lume-x1/hwdef.c
+#define HWDEF_C   lcl/x1-at-home/hwdef.c
 
 // allow using aux LEDs as extra channel modes
 #include "fsm/chan-rgbaux.h"
