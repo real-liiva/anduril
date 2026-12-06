@@ -63,6 +63,12 @@ void set_level_zero() {
 void set_level_udr(uint8_t level) {
     if (level == actual_level - 1) return;  //  no-op
 
+    //sanity checks
+    _Static_assert(sizeof(pwm1_levels) / sizeof(pwm1_levels[0]) == RAMP_SIZE);
+
+    _Static_assert((sizeof(pwm1_levels) / sizeof(pwm1_levels[0])) == (sizeof(pwm2_levels) / sizeof(pwm2_levels[0])));
+
+
     // get the ramp data
     PWM1_DATATYPE dac_lvl  = PWM1_GET(level) << 6;  // dac register is left-aligned
     PWM2_DATATYPE dac_vref = PWM2_GET(level);
