@@ -72,45 +72,13 @@ enum channel_modes_e {
 //**         PIN DEFINITIONS           **
 //***************************************
 
-// Boost and Amplifier Enable (PC1)
-#define BST_ENABLE_PIN   PIN1_bp
-#define BST_ENABLE_PORT  PORTC_OUT
+// Boost and Amplifier Enable (PD5)
+#define BST_ENABLE_PIN   PIN5_bp
+#define BST_ENABLE_PORT  PORTD_OUT
 #define BST_ON_DELAY 8  // ms delay turning on the led after enable
 
-// Ultra Dynamic Range (UDR)
-/*
-    UDR makes use of the concept of multiple power paths.  3 are used in this
-    design to achieve extremely low moonlight levels. This is combined with
-    dynamic Vref for smoother brightness level transitions that would
-    normally be limited by the 10-bit DAC resolution.
+// this light has RGB aux LEDs in the switch
 
-    Lume drivers uses the internal DAC to generate a reference voltage for
-    a current-regulated amplifier which drives the LED. Each power path
-    routes current through different sense resistors, allowing for improved
-    current sense resolution especially at the low end. Using UDR, Lume1/X1
-    is capable of ultra-low firefly / moonlight levels with a dynamic range
-    on the order of >10-50 million : 1.
-
-    This is overkill, so it is recommended to start the ramp at around
-    level 100 of 2500 on the firefly channel.  Below that is basically
-    not visible to a human eye.  Mostly, it's useful for preventing preflash.
-*/
-
-// // For UDR Path 1 (firefly mode) - PA7
-// #define LED_PATH1_PIN   PIN7_bm
-// #define LED_PATH1_PORT  PORTA_OUT
-
-// // For UDR Path 2 (low mode) - PA6
-// #define LED_PATH2_PIN   PIN6_bm
-// #define LED_PATH2_PORT  PORTA_OUT
-
-// // For UDR Path 3 (high mode) - PA5
-// #define LED_PATH3_PIN   PIN5_bm
-// #define LED_PATH3_PORT  PORTA_OUT
-
-
-// this light has RGB aux LEDs
-// (and some builds tie these also to a RGB side button)
 #define USE_AUXRGB_LEDS
 
 // aux RGB passive
@@ -133,10 +101,10 @@ enum channel_modes_e {
 //#define PWM_RGB_TOP       TCA0.SINGLE.PERBUF
 #define PWM_RGB_TOP_INIT  255
 
-// button LED
-#define USE_AUX1_LED
-#define AUX1_LED_PIN   PIN4_bp
-#define AUX1_LED_PORT  PORTA
+// // button LED
+// #define USE_AUX1_LED
+// #define AUX1_LED_PIN   PIN4_bp
+// #define AUX1_LED_PORT  PORTA
 
 
 // e-switch
@@ -165,37 +133,37 @@ inline void hwdef_setup() {
     mcu_clock_speed();
 
     // set output pins
-    VPORTA.DIR = PIN1_bm | PIN2_bm | PIN3_bm |  // aux RGB
-                 PIN4_bm |  // aux button LED
-                 PIN5_bm | PIN6_bm | PIN7_bm;  // high/low/moon path
-    VPORTC.DIR = PIN1_bm;  // boost enable
-    VPORTD.DIR = PIN6_bm;  // DAC out
+    VPORTA.DIR = PIN1_bm | PIN2_bm | PIN3_bm;  // aux RGB
+//                 PIN4_bm  // aux button LED
+
+    VPORTD.DIR = PIN5_bm | PIN6_bm;  // DAC out, boost enable
 
     // now set pullups on input pins, and unused pins (reduce power)
     PORTA.PIN0CTRL = PORT_PULLUPEN_bm;  // FET (unused)
     //PORTA.PIN1CTRL = PORT_PULLUPEN_bm;  // AUX R
     //PORTA.PIN2CTRL = PORT_PULLUPEN_bm;  // AUX G
     //PORTA.PIN3CTRL = PORT_PULLUPEN_bm;  // AUX B
-    //PORTA.PIN4CTRL = PORT_PULLUPEN_bm;  // AUX SW
-    //PORTA.PIN5CTRL = PORT_PULLUPEN_bm;  // PATH3
-    //PORTA.PIN6CTRL = PORT_PULLUPEN_bm;  // PATH2
-    //PORTA.PIN7CTRL = PORT_PULLUPEN_bm;  // PATH1
+    PORTA.PIN4CTRL = PORT_PULLUPEN_bm;  // AUX SW
+    PORTA.PIN5CTRL = PORT_PULLUPEN_bm;  // none
+    PORTA.PIN6CTRL = PORT_PULLUPEN_bm;  // none
+    PORTA.PIN7CTRL = PORT_PULLUPEN_bm;  // none
 
-    //PORTC.PIN1CTRL = PORT_PULLUPEN_bm;  // boost enable
+    PORTC.PIN1CTRL = PORT_PULLUPEN_bm;  // none
     PORTC.PIN2CTRL = PORT_PULLUPEN_bm;  // none
     PORTC.PIN3CTRL = PORT_PULLUPEN_bm;  // none
 
-    //PORTD.PIN4CTRL = PORT_PULLUPEN_bm;  // ESW (100kR PULLUP)
-    PORTD.PIN5CTRL = PORT_PULLUPEN_bm;  // none
+    PORTD.PIN4CTRL = PORT_PULLUPEN_bm;  // ESW
+    //PORTD.PIN5CTRL = PORT_PULLUPEN_bm;  // boost enable
     //PORTD.PIN6CTRL = PORT_PULLUPEN_bm;  // DAC OUT
     PORTD.PIN7CTRL = PORT_PULLUPEN_bm;  // PWR BNK ENABLE
 
     // clear some pins we don't need for now or want to initialize as low
-    PORTC_OUT &= ~(1 << PIN1_bp);   // ENABLE
+    PORTC_OUT &= ~(1 << PIN1_bp);   // none
     PORTC_OUT &= ~(1 << PIN2_bp);   // none
     PORTD_OUT &= ~(1 << PIN7_bp);   // PWR BNK ENABLE
+    PORTD_OUT &= ~(1 << PIN5_bp);   // ENABLE
 
-    // e-switch (uses external pullup)
+    // e-switch
     PORTD.DIRCLR = PIN4_bm; // set ESW as input pin
     PORTD.PIN4CTRL = PORT_ISC_BOTHEDGES_gc;
 

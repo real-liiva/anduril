@@ -78,6 +78,7 @@
 // set thermal ceiling
 
 #define DEFAULT_THERM_CEIL 50
+#define TURBO_TEMP_EXTRA 1 // do a bit of spicy turbo
 
 // stop panicking at 6W (not sure of this numbers yet since it depends on the host..)
 #define THERM_FASTER_LEVEL  100  // about 6W
