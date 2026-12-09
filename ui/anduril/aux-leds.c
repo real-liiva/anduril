@@ -160,7 +160,7 @@ void rgb_led_update(uint8_t mode, uint16_t arg) {
     const uint8_t *colors = rgb_led_colors + 1;
     uint8_t actual_color = 0;
     if (color <= aux_rgb_white_e) {  // normal color
-        actual_color = pgm_read_byte(colors + color);
+        actual_color = pgm_read_byte(rgb_led_colors + color);
     }
     else if (color == aux_rgb_disco_e) {  // disco
         rainbow = (rainbow + 1 + pseudo_rand() % 5) % 6;
@@ -175,7 +175,7 @@ void rgb_led_update(uint8_t mode, uint16_t arg) {
         actual_color = pgm_read_byte(colors + rainbow);
     }
     #if defined(USE_AUXRGB_LEDS) && defined(USE_AUX1_LED)
-    else if (color == aux_rgb_none_e)
+    else if (color == aux_rgb_black_e)
     {
         if (setting_rgb_mode_now)
         {

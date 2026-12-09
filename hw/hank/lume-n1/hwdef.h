@@ -1,12 +1,8 @@
-// hardware definitions for hank-Lume-N1
+// hardware definitions for hank-lume-n1
 // Copyright (C) 2017-2026 Selene ToyKeeper
-//               2021-2024 loneoceans
+//               2021-2026 Loneoceans
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
-
-//**************************************************
-//**  HARDWARE DEFINITIONS FOR LUME-N1            **
-//**************************************************
 
 /*  Loneoceans Lume-N1
 
@@ -21,24 +17,20 @@
     - xx  / PP14 - GND
 
     Used Pins
-    - PA0 / PP17 - FET via PWM (TCA0-WO0) - N/C for Lume X1
+    - PA1 / PP18 - button LED
+    - PA2 / PP19 - SDA  (aw2016 aux RGB)
+    - PA3 / PP20 - SCL  (aw2016 aux RGB)
+    - PA4 / PP1  - buck enable
     - PA5 / PP2  - PATH3 - High Range
     - PA6 / PP3  - PATH2 - Low Range
     - PA7 / PP4  - PATH1 - Moon Range
-    - PC1 / PP5  - Aux B LED (replaced with Adv Aux)
-    - PC2 / PP6  - Aux G LED (replaced with Adv Aux)
-    - PC3 / PP7  - Aux R LED (replaced with Adv Aux)
-    - PD4 / PP9  - E-Switch 
-    - PD5 / PP10 - Fusion EN
-    - PD6 / PP11 - DAC Out 
-    - PD7 / PP12 - Power Bank (NC for Hank Lume N1)
-    - PA1 / PP18 - Aux SW LED
-    - PA2 / PP19 - SDA
-    - PA3 / PP20 - SCL
-    - PA4 / PP1  - Buck EN
+    - PD4 / PP9  - E-Switch
+    - PD5 / PP10 - linear "fusion" drive enable
+    - PD6 / PP11 - DAC Out
+    - PD7 / PP12 - Powerbank host enable (unused in Hank Lume N1)
 */
 
-#define HWDEF_C  hank/Lume-N1/hwdef.c
+#define HWDEF_C  hank/lume-n1/hwdef.c
 
 // allow using aux LEDs as extra channel modes
 #include "fsm/chan-rgbaux.h"
@@ -87,14 +79,14 @@ enum channel_modes_e {
 //***************************************
 
 // Buck and Amplifier Enable (PA4)
-#define BCK_ENABLE_PIN   PIN4_bp
-#define BCK_ENABLE_PORT  PORTA_OUT
-#define BCK_ON_DELAY 4  // ms delay turning on the led after enable
+#define BUCK_ENABLE_PIN   PIN4_bp
+#define BUCK_ENABLE_PORT  PORTA_OUT
+#define BUCK_ON_DELAY  4  // ms delay turning on the led after enable
 
 // Fusion Enable (PD5)
 #define FUSION_ENABLE_PIN   PIN5_bp
 #define FUSION_ENABLE_PORT  PORTD_OUT
-//#define FUSION_ON_DELAY 8  // ms delay turning on the led after enable
+//#define FUSION_ON_DELAY  8  // ms delay turning on the led after enable
 
 // Ultra Dynamic Range (UDR)
 /*
@@ -106,8 +98,8 @@ enum channel_modes_e {
     Lume drivers uses the internal DAC to generate a reference voltage for
     a current-regulated amplifier which drives the LED. Each power path
     routes current through different sense resistors, allowing for improved
-    current sense resolution especially at the low end. Using UDR, Lume-N1
-    is capable of ultra-low firefly / moonlight levels with a dynamic range
+    current sense resolution especially at the low end. Using UDR, Lume drivers
+    are capable of ultra-low firefly / moonlight levels with a dynamic range
     on the order of >10-50 million : 1.
 
     This is overkill, so it is recommended to start the ramp at around
@@ -126,13 +118,6 @@ enum channel_modes_e {
 // For UDR Path 3 (high mode) - PA5
 #define LED_PATH3_PIN   PIN5_bm
 #define LED_PATH3_PORT  PORTA_OUT
-
-// DD FET
-#define FET_PORT  PORTA
-#define FET_PIN   PIN0_bp
-// // DD FET with only 1 level needs special care in thermal regulation
-// #define HWDEF_EV_TEMPERATURE_HIGH  hwdef_EV_temperature_high
-// void hwdef_EV_temperature_high(int16_t howmuch);
 
 
 // this light has RGB aux LEDs
@@ -169,11 +154,11 @@ enum channel_modes_e {
 // calibrate the battery voltage sensor here
 #undef VOLTAGE_SLOPE
 #undef VOLTAGE_OFFSET
-#define VOLTAGE_SLOPE   1024  // default = 1024, higher = higher voltage
+#define VOLTAGE_SLOPE   1014  // default = 1024, higher = higher voltage
 #define VOLTAGE_OFFSET  0     // 0 cV
 
 
-// Powerbank host enable (Hank N1 has no powerbank functionality, but it's still in loneoceans code)
+// Powerbank host enable
 #define POWERBANK_EN_PORT  PORTD_OUT
 #define POWERBANK_EN_PIN   PIN7_bm
 #define powerbank_is_in_host_mode  (POWERBANK_EN_PORT & POWERBANK_EN_PIN)
@@ -192,36 +177,42 @@ inline void hwdef_setup() {
     mcu_clock_speed();
 
     // set output pins
-    VPORTA.DIR = PIN1_bm | //PIN2_bm | PIN3_bm | 
-                 PIN4_bm | PIN5_bm | PIN6_bm | PIN7_bm;
-    //VPORTC.DIR = PIN1_bm | PIN2_bm | PIN3_bm;
-    VPORTD.DIR = PIN5_bm | PIN6_bm;// | PIN7_bm;
+    VPORTA.DIR = PIN1_bm  // button LED
+               // | PIN2_bm | PIN3_bm  // aw2016
+               | PIN4_bm  // buck enable
+               | PIN5_bm | PIN6_bm | PIN7_bm;  // high/low/moon path
+    VPORTD.DIR = PIN5_bm  // fusion enable
+               | PIN6_bm  // DAC out
+           #ifdef POWERBANK_EN_PIN
+               | PIN7_bm  // powerbank host/guest
+           #endif
+               ;
 
     // now set pullups on input pins, and unused pins (reduce power)
-    PORTA.PIN0CTRL = PORT_PULLUPEN_bm;  // FET NC
-    //PORTA.PIN1CTRL = PORT_PULLUPEN_bm;  // AUX SW
-    PORTA.PIN2CTRL = PORT_PULLUPEN_bm;  // SDA
-    PORTA.PIN3CTRL = PORT_PULLUPEN_bm;  // SCL
-    //PORTA.PIN4CTRL = PORT_PULLUPEN_bm;  // BCK EN
+    PORTA.PIN0CTRL = PORT_PULLUPEN_bm;  // FET (unused)
+    //PORTA.PIN1CTRL = PORT_PULLUPEN_bm;  // button LED
+    PORTA.PIN2CTRL = PORT_PULLUPEN_bm;  // aw2016
+    PORTA.PIN3CTRL = PORT_PULLUPEN_bm;  // aw2016
+    //PORTA.PIN4CTRL = PORT_PULLUPEN_bm;  // buck enable
     //PORTA.PIN5CTRL = PORT_PULLUPEN_bm;  // PATH3
     //PORTA.PIN6CTRL = PORT_PULLUPEN_bm;  // PATH2
     //PORTA.PIN7CTRL = PORT_PULLUPEN_bm;  // PATH1
 
-    PORTC.PIN1CTRL = PORT_PULLUPEN_bm;  // AUX B (not used)
-    PORTC.PIN2CTRL = PORT_PULLUPEN_bm;  // AUX G (not used)
-    PORTC.PIN3CTRL = PORT_PULLUPEN_bm;  // AUX R (not used)
+    PORTC.PIN1CTRL = PORT_PULLUPEN_bm;  // none
+    PORTC.PIN2CTRL = PORT_PULLUPEN_bm;  // none
+    PORTC.PIN3CTRL = PORT_PULLUPEN_bm;  // none
 
     //PORTD.PIN4CTRL = PORT_PULLUPEN_bm;  // ESW (external PULLUP)
-    //PORTD.PIN5CTRL = PORT_PULLUPEN_bm;  // FUSION EN
+    //PORTD.PIN5CTRL = PORT_PULLUPEN_bm;  // fusion enable
     //PORTD.PIN6CTRL = PORT_PULLUPEN_bm;  // DAC OUT
-    PORTD.PIN7CTRL = PORT_PULLUPEN_bm;  // PWR BNK ENABLE
+    PORTD.PIN7CTRL = PORT_PULLUPEN_bm;  // powerbank enable
 
     // clear some pins we don't need for now or want to initialize as low
-    PORTA_OUT &= ~(1 << PIN4_bp);   // BCK ENABLE
-    PORTA_OUT &= ~(1 << PIN1_bp);   // FUSION ENABLE
-    //PORTD_OUT &= ~(1 << PIN7_bp);   // PWR BNK ENABLE
+    PORTA_OUT &= ~(1 << PIN1_bp);   // fusion enable
+    PORTA_OUT &= ~(1 << PIN4_bp);   // buck enable
+    //PORTD_OUT &= ~(1 << PIN7_bp);   // powerbank enable
 
-    //E-Switch (now uses external pullup)
+    // e-switch (uses external pullup)
     PORTD.DIRCLR = PIN4_bm; // set ESW as input pin
     PORTD.PIN4CTRL = PORT_ISC_BOTHEDGES_gc;
 
@@ -240,6 +231,11 @@ inline void hwdef_setup() {
     //       to generate a zero without spending power on the DAC
     //       (and do this in set_level_zero() too)
 
+    // TCA/TCB/TCD aren't used at boot time, so turn them off
+    TCA0.SINGLE.CTRLA = 0;
+    TCB0.CTRLA = 0;
+    TCB1.CTRLA = 0;
+    TCD0.CTRLA = 0;
 
     #ifdef USE_POWERBANK_HOST_MODE
     // disable powerbank host mode at startup

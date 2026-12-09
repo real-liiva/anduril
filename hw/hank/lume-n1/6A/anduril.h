@@ -1,42 +1,35 @@
-// Hank-Lume-N1 config options for Anduril
-// Copyright (C) 2019-2026 Selene ToyKeeper, Loneoceans
+// Hank-Lume-N1 (6A) ramp table overrides
+// Copyright (C) 2026 Selene ToyKeeper
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-#include "hank/lume-n1/anduril.h"
+#include "hank/lume-n1/24A/anduril.h"
 
-// Lume-N1 6A Fusion (Buck Only)
-/*
-    Turbo                   6A
-    Simple UI Ceiling       3A
-    Advanced UI Ceiling     4A
-*/
-#undef PWM1_LEVELS
-#undef PWM2_LEVELS
-#define PWM1_LEVELS 1, 2, 10, 31, 76, 157, 291, 497, 796, 497, 727, 1023, 14, 19, 25, 33, 42, 52, 65, 80, 97, 117, 139, 165, 195, 228, 265, 306, 352, 403, 460, 522, 591, 666, 748, 837, 934, 425, 472, 522, 577, 635, 698, 765, 837, 914, 996, 21, 23, 25, 27, 29, 32, 34, 37, 40, 43, 46, 49, 53, 57, 61, 65, 69, 74, 79, 84, 89, 95, 100, 107, 113, 120, 127, 134, 142, 150, 158, 166, 175, 185, 195, 205, 215, 226, 237, 249, 261, 274, 287, 301, 315, 330, 345, 361, 377, 394, 411, 429, 448, 467, 487, 507, 528, 550, 573, 596, 620, 644, 670, 696, 723, 751, 779, 808, 839, 870, 902, 935, 969, 1003, 426, 441, 456, 472, 488, 505, 522, 540, 558, 576, 595, 615, 635, 655, 676, 698, 720, 742, 766, 789, 813, 838, 864, 890, 916, 944, 971, 1000, 1020
-#define PWM2_LEVELS V10, V10, V10, V10, V10, V10, V10, V10, V10, V25, V25, V25, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25
-
-#undef LED_PATH2_PIN_LEVEL_MIN 
-#undef LED_PATH3_PIN_LEVEL_MIN 
+// only gears 3 and 4 need to be changed, and the split point between
+#undef PWM1_LEVELS_HIGH
+#undef PWM2_LEVELS_HIGH
+#undef PWM1_LEVELS_TURBO
+#undef PWM2_LEVELS_TURBO
 #undef LED_FUSION_LEVEL_MIN
 
-#define LED_PATH2_PIN_LEVEL_MIN 13
-#define LED_PATH3_PIN_LEVEL_MIN 48
-#define LED_FUSION_LEVEL_MIN 151
+// highest power: regulated buck 100%
+// (linear unused, but would be about 270/2500 (10.8%) (100% = 60.8 A?)
+#define LED_FUSION_LEVEL_MIN      0
+#undef THERM_FASTER_LEVEL
+#define THERM_FASTER_LEVEL        140
 
-#undef DEFAULT_LEVEL
-#undef MAX_1x7135
-#undef RAMP_SMOOTH_FLOOR
-#undef RAMP_SMOOTH_CEIL
-#undef SIMPLE_UI_FLOOR
-#undef SIMPLE_UI_CEIL
+// levels 51 to 150:
+//   ./bin/dac-scale.py -g 1 -d 1023 -m 1023 $( ./bin/level_calc.py 9 1 100 7135 26 30 1700 --pwm 2500 | grep PWM1 | cut -d : -f 2- )
+#define PWM1_LEVELS_HIGH \
+          25,  28,  30,  33,  35,  38,  41,  44,  48,  51,  54,  58,  62,  66,  70,  74,  79,  84,  88,  94,  99, 104, 110, 116, 122, 129, 136, 143, 150, 158, 166, 174, 183, 192, 201, 210, 221, 231, 242, 253, 265, 277, 289, 302, 316, 330, 344, 359, 375, 391, 408, 425, 443, 462, 481, 502, 522, 544, 566, 589, 613, 637, 663, 689, 716, 745, 774, 804, 835, 867, 900, 935, 970,1007, \
+         428, 443, 460, 477, 495, 513, 531, 551, 571, 592, 613, 635, 657, 680, 705, 730, 755, 781, 808, 836, 865, 895, 925, 957, 989,1023
+#define PWM2_LEVELS_HIGH \
+         V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, \
+         V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25
 
-#define DEFAULT_LEVEL 74
-#define MAX_1x7135 74
-#define RAMP_SMOOTH_FLOOR 9
-#define RAMP_SMOOTH_CEIL 136
-#define SIMPLE_UI_FLOOR 15
-#define SIMPLE_UI_CEIL 127
+// linear turbo regulator: unused
+#define PWM1_LEVELS_TURBO
+#define PWM2_LEVELS_TURBO
 
 #undef TURBO_TEMP_EXTRA
 #define TURBO_TEMP_EXTRA 1

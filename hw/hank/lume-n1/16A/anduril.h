@@ -1,13 +1,33 @@
-// Hank-Lume-N1 config options for Anduril
-// Copyright (C) 2019-2026 Selene ToyKeeper, Loneoceans
+// Hank-Lume-N1 (16A) ramp table overrides
+// Copyright (C) 2026 Selene ToyKeeper
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-#include "hank/lume-n1/anduril.h"
+#include "hank/lume-n1/24A/anduril.h"
 
-// Lume-N1 16A Fusion
-#undef PWM1_LEVELS
-#undef PWM2_LEVELS
-#define PWM1_LEVELS 1, 5, 24, 76, 185, 384, 711, 497, 796, 12, 18, 25, 35, 47, 62, 80, 102, 128, 158, 195, 237, 285, 340, 403, 475, 556, 646, 748, 860, 985, 460, 522, 591, 666, 748, 837, 934, 20, 23, 25, 28, 31, 34, 37, 41, 45, 49, 53, 58, 63, 68, 74, 80, 87, 93, 101, 108, 116, 125, 134, 144, 154, 164, 176, 187, 200, 213, 226, 241, 256, 271, 288, 305, 323, 342, 361, 382, 403, 425, 448, 472, 497, 523, 551, 579, 608, 639, 670, 703, 737, 773, 809, 847, 886, 927, 969, 1013, 433, 453, 472, 493, 514, 536, 558, 581, 605, 630, 656, 682, 709, 737, 766, 796, 826, 858, 890, 924, 958, 993, 1020, 256, 265, 275, 285, 296, 306, 317, 328, 340, 351, 364, 376, 389, 402, 415, 429, 443, 457, 472, 487, 502, 518, 534, 550, 567, 585, 602, 620, 639, 658
-#define PWM2_LEVELS V10, V10, V10, V10, V10, V10, V10, V25, V25, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V25, V25, V25, V25, V25, V25, V25, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10
+// only gears 3 and 4 need to be changed, and the split point between
+#undef PWM1_LEVELS_HIGH
+#undef PWM2_LEVELS_HIGH
+#undef PWM1_LEVELS_TURBO
+#undef PWM2_LEVELS_TURBO
+#undef LED_FUSION_LEVEL_MIN
+
+// highest power: linear 658/2500 (26.32%) (100% = 60.8 A?)
+#define LED_FUSION_LEVEL_MIN      131
+
+// levels 51 to 130:
+//   ./bin/dac-scale.py -g 1 -d 1023 -m 1023 $( ./bin/level_calc.py 9 1 80 7135 26 30 1700 --pwm 2500 | grep PWM1 | cut -d : -f 2- )
+#define PWM1_LEVELS_HIGH \
+          25,  28,  31,  35,  38,  42,  46,  50,  54,  59,  64,  69,  74,  80,  86,  93,  99, 106, 114, 121, 129, 138, 147, 156, 166, 177, 188, 199, 211, 224, 237, 251, 266, 281, 297, 314, 331, 350, 369, 389, 410, 432, 455, 479, 504, 531, 558, 587, 616, 648, 680, 714, 749, 786, 825, 865, 906, 950, 995, \
+         426, 446, 468, 489, 512, 536, 560, 585, 612, 639, 668, 698, 729, 761, 794, 829, 865, 902, 941, 981,1023
+#define PWM2_LEVELS_HIGH \
+         V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, \
+         V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25
+
+// levels 131 to 150:
+//   ./bin/level_calc.py 7 1 20 7135 270 1700 4608 --pwm 658
+#define PWM1_LEVELS_TURBO \
+         270, 283, 297, 312, 327, 342, 359, 377, 395, 414, 434, 454, 476, 499, 523, 547, 573, 600, 629, 658
+#define PWM2_LEVELS_TURBO \
+         V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10
 

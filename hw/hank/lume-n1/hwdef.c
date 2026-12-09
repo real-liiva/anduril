@@ -1,16 +1,14 @@
-// hank Lume-N1 helper functions
+// Emisar/Noctigon Lume-N1 helper functions
 // Copyright (C) 2017-2026 Selene ToyKeeper
-//               2021-2024 loneoceans
+//               2021-2026 Loneoceans
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
 #include "anduril/channel-modes.h"  // for circular_tint_3h()
 #include "fsm/chan-rgbaux.c"
 
-// Declare variables and functions to support UDR multiple power paths
-uint8_t power_path_level = 0;        // 0 = off, 1 = firefly, 2 = low, 3 = high, 4 = fusion
-uint8_t is_buck_currently_on = 0;    // for turn-on delay during first turn on
-uint8_t is_fusion_currently_on = 0;  // this is for the fusion drive
+uint8_t is_buck_currently_on = 0;  // for turn-on delay during first turn on
+uint8_t is_fusion_currently_on = 0;  // linear regulator for highest modes
 
 void set_level_zero();
 
@@ -42,12 +40,11 @@ StatePtr channel_3H_modes[NUM_CHANNEL_MODES] = {
 };
 
 void set_level_zero() {
-    power_path_level = 0;   // set power path level to 0
-    DAC_LVL  = 0;           // set DAC to 0
-    DAC_VREF = V10;         // set DAC Vref to lowest 
+    DAC_LVL  = 0;  // DAC off
+    DAC_VREF = V10;  // set DAC Vref to lowest
 
-    // turn off DC/DC converter and amplifier 
-    BCK_ENABLE_PORT &= ~(1 << BCK_ENABLE_PIN);
+    // turn off DC/DC converter and amplifier
+    BUCK_ENABLE_PORT &= ~(1 << BUCK_ENABLE_PIN);
     is_buck_currently_on = 0;
 
     // turn off fusion drive
@@ -55,7 +52,7 @@ void set_level_zero() {
     is_fusion_currently_on = 0;
 
     // turn off all UDR paths
-    LED_PATH1_PORT &= ~LED_PATH1_PIN;   
+    LED_PATH1_PORT &= ~LED_PATH1_PIN;
     LED_PATH2_PORT &= ~LED_PATH2_PIN;
     LED_PATH3_PORT &= ~LED_PATH3_PIN;
 
@@ -64,7 +61,6 @@ void set_level_zero() {
 }
 
 // Fusion-UDR for set_level, which sets the led brightness based on ramp tables.
-
 void set_level_udr(uint8_t level) {
     if (level == actual_level - 1) return;  //  no-op
 
@@ -76,29 +72,36 @@ void set_level_udr(uint8_t level) {
     // if fusion, turn off buck and enable fusion
     // if buck, turn off fusion and enable buck 
 
+    #if defined(LED_FUSION_LEVEL_MIN) && (LED_FUSION_LEVEL_MIN > 0)
     if (level >= LED_FUSION_LEVEL_MIN-1) {
-        // fusion mode 
-        if(is_fusion_currently_on != 1){
+        // fusion mode
+        if (! is_fusion_currently_on) {
             // fusion is not on, turn off buck, enable fusion in set power path
             is_fusion_currently_on = 1;
             LED_PATH1_PORT &= ~LED_PATH1_PIN;
             LED_PATH2_PORT &= ~LED_PATH2_PIN;
             LED_PATH3_PORT &= ~LED_PATH3_PIN;
             is_buck_currently_on = 0;
-            BCK_ENABLE_PORT &= ~(1 << BCK_ENABLE_PIN);
-            //delay_4ms(FUSION_ON_DELAY/4);                  // boot-up delay
+            BUCK_ENABLE_PORT &= ~(1 << BUCK_ENABLE_PIN);
+            //delay_4ms(FUSION_ON_DELAY/4);  // boot-up delay
         }
     }
-    else {
+    else
+    #endif  // if this driver uses fusion
+    {
         // buck mode
-        if (is_buck_currently_on != 1) {
-            // buck is not on, turn off fusion, enable buck and add boot-up delay
+        if (is_fusion_currently_on) {
+            // turn off fusion
             FUSION_ENABLE_PORT &= ~(1 << FUSION_ENABLE_PIN);
-            is_buck_currently_on = 1;
             is_fusion_currently_on = 0;
-            BCK_ENABLE_PORT |= (1 << BCK_ENABLE_PIN);   // turn on buck and amplifier
-            //delay_4ms(BCK_ON_DELAY/4);                  // boot-up delay
-            _delay_loop_2(BOGOMIPS);        // shorter boot-up delay (~1ms), to fix
+        }
+        if (! is_buck_currently_on) {
+            // regulator is not on, enable regulator and add boot-up delay
+            DAC_LVL = 0;  // initialize as 0
+            BUCK_ENABLE_PORT |= (1 << BUCK_ENABLE_PIN);  // turn on regulator and amplifier
+            is_buck_currently_on = 1;
+            //delay_4ms(BUCK_ON_DELAY/4);  // boot-up delay
+            _delay_loop_2(BOGOMIPS);  // shorter boot-up delay (~1ms), to fix
         }
     }
 
@@ -117,6 +120,7 @@ bool gradual_tick_main(uint8_t gt) {
 
     // if Vref is the same, make gradual adjustments.
     // else, jump to the next ramp level and use set_level() to handle power paths.
+    // also handles fusion levels and changes between fusion and not
     // different gear = full adjustment
     PWM2_DATATYPE vref_next = PWM2_GET(gt);
     if (vref_next != DAC_VREF) return true;  // let parent set_level() for us
@@ -140,43 +144,33 @@ bool gradual_tick_main(uint8_t gt) {
 void set_power_path(uint8_t ramp_level) {
     ramp_level ++;  // convert to 1-based indexing
 
+    #if defined(LED_FUSION_LEVEL_MIN) && (LED_FUSION_LEVEL_MIN > 0)
     // check if the ramp level corresponds to a new power path or not;
     // if it doesn't, no need to change anything.
-    if (ramp_level>=LED_FUSION_LEVEL_MIN){
-        if (power_path_level != 4){
-            // fusion Mode (highest)
-            power_path_level = 4;
-            FUSION_ENABLE_PORT |= (1 << FUSION_ENABLE_PIN);
-        }
+    if (ramp_level >= LED_FUSION_LEVEL_MIN) {
+        // fusion mode (highest)
+        FUSION_ENABLE_PORT |= (1 << FUSION_ENABLE_PIN);
     }
+    else
+    #endif  // if this model has fusion driver
 
-    else if (ramp_level>=LED_PATH3_PIN_LEVEL_MIN){
-        if (power_path_level != 3){
-            // high Mode
-            LED_PATH1_PORT |= LED_PATH1_PIN;
-            LED_PATH2_PORT |= LED_PATH2_PIN;
-            LED_PATH3_PORT |= LED_PATH3_PIN;
-            power_path_level = 3;
-        }
+    if (ramp_level >= LED_PATH3_PIN_LEVEL_MIN) {
+        // high mode
+        LED_PATH1_PORT |=  LED_PATH1_PIN;
+        LED_PATH2_PORT |=  LED_PATH2_PIN;
+        LED_PATH3_PORT |=  LED_PATH3_PIN;
     }
-    else if (ramp_level>=LED_PATH2_PIN_LEVEL_MIN){
-        if (power_path_level != 2){
-            // low Mode
-            //LED_PATH1_PORT &= ~LED_PATH1_PIN;
-            LED_PATH1_PORT |= LED_PATH1_PIN;
-            LED_PATH2_PORT |= LED_PATH2_PIN;
-            LED_PATH3_PORT &= ~LED_PATH3_PIN;
-            power_path_level = 2;
-        }
+    else if (ramp_level >= LED_PATH2_PIN_LEVEL_MIN) {
+        // low mode
+        LED_PATH1_PORT |=  LED_PATH1_PIN;
+        LED_PATH2_PORT |=  LED_PATH2_PIN;
+        LED_PATH3_PORT &= ~LED_PATH3_PIN;
     }
-    else if (ramp_level>=LED_PATH1_PIN_LEVEL_MIN){
-        if (power_path_level != 1){
-            // firefly mode
-            LED_PATH1_PORT |= LED_PATH1_PIN;
-            LED_PATH2_PORT &= ~LED_PATH2_PIN;
-            LED_PATH3_PORT &= ~LED_PATH3_PIN;
-            power_path_level = 1;
-        }
+    else if (ramp_level >= LED_PATH1_PIN_LEVEL_MIN) {
+        // firefly mode
+        LED_PATH1_PORT |=  LED_PATH1_PIN;
+        LED_PATH2_PORT &= ~LED_PATH2_PIN;
+        LED_PATH3_PORT &= ~LED_PATH3_PIN;
     }
 }
 
@@ -209,18 +203,4 @@ bool gradual_tick_hsv(uint8_t gt) {
 
     return gradual_adjust_auxrgb(color);
 }
-
-// void hwdef_EV_temperature_high(int16_t howmuch) {
-//     // the single-level DD FET turbo makes thermal regulation weird
-//     // so override the thermal warning behavior a bit
-//     if (actual_level >= RAMP_SIZE) {  // stepping down from turbo
-//         // step down only 1 level
-//         emit(EV_temperature_high, 1);
-//         // reset temperature history to pause adjustments for a few seconds
-//         // (temporarily removes predictions as a factor)
-//         adc_reset = 1;
-//     } else {  // already below turbo
-//         emit(EV_temperature_high, howmuch);
-//     }
-// }
 

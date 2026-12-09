@@ -95,7 +95,8 @@ typedef enum {
     aux_num_modes_e
 } aux_modes_t;
 typedef enum {
-    aux_rgb_red_e = 0,
+    aux_rgb_black_e = 0,
+    aux_rgb_red_e,
     aux_rgb_yellow_e,
     aux_rgb_green_e,
     aux_rgb_cyan_e,
@@ -104,9 +105,7 @@ typedef enum {
     aux_rgb_white_e,
     aux_rgb_disco_e,
     aux_rgb_rainbow_e,
-    #if defined(USE_AUXRGB_LEDS) && defined(USE_AUX1_LED) // a none "color" to have just the switch LED light up
-    aux_rgb_none_e,
-    #endif
+    aux_rgb_black_e,
     aux_rgb_voltage_e,
     // extra copy, to make "voltage" easier to reach (at Hank's request)
     aux_rgb_voltage_again_e,

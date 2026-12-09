@@ -18,25 +18,43 @@
 
 #define RAMP_SIZE 150
 
-// maximum 83.6% power for 40W turbo
+// top level for each "gear": 3 5 / 39 50 / 125 150
+
 // levels 1 to 5:
 //   ./bin/level_calc.py 5.2 1 5 7135 100 0.01 0.1 --pwm 2500
 //   (with the last 2 values divided to fit)
-// levels 6 to 150:
-//   ./bin/dac-scale.py 856 1023 $( ./bin/level_calc.py 5.07 1 145 7135 21 0.2 3000 --pwm 275000 | grep PWM1 | cut -d : -f 2- )
-// top level for each "gear": 3 5 / 38 50 / 127 150
-#define PWM1_LEVELS \
-         100, 359, 790, 588,1023, \
-          17,  20,  25,  29,  34,  40,  47,  55,  64,  73,  85,  97, 111, 127, 144, 164, 184, 208, 234, 262, 293, 327, 364, 404, 448, 496, 548, 604, 664, 729, 799, 876, 957, \
-         427, 465, 507, 550, 598, 647, 701, 758, 818, 883, 951,1023, \
-          24,  26,  28,  30,  32,  34,  36,  39,  42,  44,  47,  50,  54,  57,  61,  65,  68,  73,  77,  81,  86,  91,  96, 102, 108, 113, 120, 126, 133, 140, 147, 155, 163, 171, 179, 188, 198, 207, 217, 228, 238, 249, 261, 273, 286, 298, 312, 326, 340, 355, 370, 386, 402, 419, 437, 455, 474, 493, 513, 534, 555, 577, 599, 623, 647, 671, 697, 723, 750, 778, 807, 837, 867, 898, 931, 964, 998, \
-         423, 438, 453, 468, 484, 501, 518, 535, 553, 571, 590, 609, 629, 649, 670, 691, 713, 736, 759, 782, 806, 831, 856
-#define PWM2_LEVELS \
-         V10, V10, V10, V25, V25, \
+#define PWM1_LEVELS_LOW \
+         100, 359, 790, 588,1023
+#define PWM2_LEVELS_LOW \
+         V10, V10, V10, V25, V25
+
+// levels 6 to 50:
+//   ./bin/dac-scale.py 716 1023 $( ./bin/level_calc.py 4.55 1 145 7135 25 0.2 3000 --pwm 260000 | grep PWM1 | cut -d : -f 2- )
+#define PWM1_LEVELS_MED \
+          17,  20,  24,  28,  33,  39,  46,  53,  62,  72,  83,  96, 110, 126, 144, 163, 185, 209, 235, 265, 296, 331, 369, 410, 455, 504, 556, 613, 674, 741, 812, 888, 970, \
+         433, 471, 512, 556, 603, 652, 705, 762, 821, 884, 951,1023
+#define PWM2_LEVELS_MED \
          V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, \
-         V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, \
-         V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, \
-         V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25
+         V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25
+
+// levels 51 to 150:
+//   ./bin/dac-scale.py -g 1 -d 1023 -m 1023 $( ./bin/level_calc.py 9 1 100 7135 27 30 1700 --pwm 2410 | grep PWM1 | cut -d : -f 2- )
+#define PWM1_LEVELS_HIGH \
+          26,  29,  31,  33,  36,  39,  41,  45,  48,  51,  54,  58,  61,  65,  69,  74,  78,  82,  87,  92,  97, 103, 108, 114, 120, 126, 133, 139, 147, 154, 162, 170, 178, 186, 195, 205, 214, 224, 235, 246, 257, 268, 281, 293, 306, 320, 334, 348, 363, 379, 395, 412, 429, 447, 466, 485, 505, 526, 547, 569, 592, 616, 640, 666, 692, 719, 747, 776, 806, 837, 869, 902, 937, 972,1008, \
+         428, 444, 460, 477, 495, 513, 531, 551, 570, 591, 612, 634, 656, 680, 703, 728, 753, 779, 806, 834, 863, 892, 922, 953, 986
+#define PWM2_LEVELS_HIGH \
+         V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, \
+         V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25
+
+#define PWM1_LEVELS \
+        PWM1_LEVELS_LOW, \
+        PWM1_LEVELS_MED, \
+        PWM1_LEVELS_HIGH
+#define PWM2_LEVELS \
+        PWM2_LEVELS_LOW, \
+        PWM2_LEVELS_MED, \
+        PWM2_LEVELS_HIGH
+
 // RGB aux ramp
 // ./bin/level_calc.py 1.6 1 150 7135 2 0.01 60 --pwm 255
 #define PWM3_LEVELS \
@@ -49,25 +67,24 @@
 #define HALFSPEED_LEVEL     20
 #define QUARTERSPEED_LEVEL  10
 
-#define DEFAULT_LEVEL  50
-#define MAX_1x7135     49
+#define DEFAULT_LEVEL  50  // highest "medium gear" level
+#define MAX_1x7135     50  // about 30 - 40 lm
 
 #define RAMP_SMOOTH_FLOOR    4    // raised at Hank's request
 #define RAMP_SMOOTH_CEIL     130
 
+// 10 30 [50] 70 90 110 130
 #define RAMP_DISCRETE_FLOOR  10
 #define RAMP_DISCRETE_CEIL   130
 #define RAMP_DISCRETE_STEPS  7
 
 // 10 35 [60] 85 110
 #define SIMPLE_UI_FLOOR      10
-#define SIMPLE_UI_CEIL       110      // about ~12W
+#define SIMPLE_UI_CEIL       110  // about ~12W
 #define SIMPLE_UI_STEPS      5
 
 // don't blink mid-ramp
-#ifdef BLINK_AT_RAMP_MIDDLE
 #undef BLINK_AT_RAMP_MIDDLE
-#endif
 
 //***************************************
 //**       THERMAL SETTINGS            **
@@ -93,8 +110,6 @@
 #define USE_AUX_THRESHOLD_CONFIG
 #define USE_SMOOTH_POVD
 #define USE_AUXRGB_LEDS_WHILE_ON  25
-// don't light up front aux while on, by default
-#define DEFAULT_AUX_WHILE_ON  0b01
 
 // show each channel while it scroll by in the menu
 #define USE_CONFIG_COLORS
