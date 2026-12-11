@@ -25,51 +25,81 @@ void set_level_zero() {
     #endif
 }
 
+// convert ramp level to 2 or 3 hardware control (PWM or DAC) values
+// using a single merged table and some GEARx_TOP defines
+// (1 table + more code is smaller than 2 or 3 tables + less code)
+void get_merged_ramp_values(uint8_t level,
+        PWM_DATATYPE *gear1,
+        PWM_DATATYPE *gear2
+        #ifdef CH3_PIN
+            , PWM_DATATYPE *gear3
+        #endif
+) {
+    PWM_DATATYPE pwm = PWM_GET(pwm1_levels, level);
+
+    #ifdef TURBO_IS_FET_ONLY
+        if (level >= (RAMP_SIZE-1)) {
+            #ifdef CH3_PIN
+                *gear1 = 0;
+                *gear2 = 0;
+                *gear3 = pwm;
+            #else
+                *gear1 = 0;
+                *gear2 = pwm;
+            #endif
+        } else
+    #endif
+    #ifdef CH3_PIN
+        if (level >= GEAR2_TOP) {
+            *gear1 = PWM_TOP_INIT;
+            *gear2 = PWM_TOP_INIT;
+            *gear3 = pwm;
+        } else
+    #endif
+    if (level >= GEAR1_TOP) {
+        *gear1 = PWM_TOP_INIT;
+        *gear2 = pwm;
+        #ifdef CH3_PIN
+            *gear3 = 0;
+        #endif
+    } else {
+        *gear1 = pwm;
+        *gear2 = 0;
+        #ifdef CH3_PIN
+            *gear3 = 0;
+        #endif
+    }
+}
+
 // TODO: implement delta-sigma modulation for better low modes
 
 // single set of LEDs with 3 stacked power channels, FET+N+1
 // (or just use N+1 on the no-FET model or FET+1 model)
-
-static inline PWM_DATATYPE pwm_helper(uint8_t channel, uint8_t level){
-
-    _Static_assert(sizeof(pwm1_levels) / sizeof(pwm1_levels[0]) == RAMP_SIZE);
-
-    switch (channel)
-    {
-    case 1:
-        if ((level == (RAMP_SIZE-1)) && TURBO_LINEAR_DISABLE) return 0;
-        else return (level>=MAX_1x7135) ? 255 : PWM_GET(pwm1_levels, level);
-    case 2:
-        if (((level == (RAMP_SIZE-1)) && TURBO_LINEAR_DISABLE) || (level<MAX_1x7135)) return 0;
-        else return (level>=MAX_Nx7135) ? 255 : PWM_GET(pwm1_levels, level);
+void set_level_main(uint8_t level) {
+    PWM_DATATYPE pwm1;
+    PWM_DATATYPE pwm2;
     #ifdef CH3_PIN
-    case 3:
-        return (level>=MAX_Nx7135) ? PWM_GET(pwm1_levels, level) : 0;     
-    #endif    
-    default:
-        return 0;
-    }
-}
-
-void set_level_main(uint8_t level) { //level passed to this is 0-indexed
-    PWM_DATATYPE ch1_pwm = pwm_helper(1, level);
-    PWM_DATATYPE ch2_pwm = pwm_helper(2, level);
-    #ifdef CH3_PIN
-        PWM_DATATYPE ch3_pwm = pwm_helper(3, level);
+        PWM_DATATYPE pwm3;
+        get_merged_ramp_values(level, &pwm1, &pwm2, &pwm3);
+    #else
+        get_merged_ramp_values(level, &pwm1, &pwm2);
     #endif
 
-    CH1_PWM = ch1_pwm;
-    CH2_PWM = ch2_pwm;
+    CH1_PWM = pwm1;
+    CH2_PWM = pwm2;
     #ifdef CH3_PIN
-        CH3_PWM = ch3_pwm;
+        CH3_PWM = pwm3;
     #endif
 }
 
 bool gradual_tick_main(uint8_t gt) {
-    PWM_DATATYPE pwm1 = pwm_helper(1, gt);
-    PWM_DATATYPE pwm2 = pwm_helper(2, gt);
+    PWM_DATATYPE pwm1;
+    PWM_DATATYPE pwm2;
     #ifdef CH3_PIN
-        PWM_DATATYPE pwm3 = pwm_helper(3, gt);
+        PWM_DATATYPE pwm3;
+        get_merged_ramp_values(gt, &pwm1, &pwm2, &pwm3);
+    #else
+        get_merged_ramp_values(gt, &pwm1, &pwm2);
     #endif
 
     GRADUAL_ADJUST_STACKED(pwm1, CH1_PWM, PWM_TOP_INIT);
