@@ -61,6 +61,6 @@
 // too big, turn off extra features
 //#undef VOLTAGE_CRITICAL
 //#undef USE_LVP_CONFIG
-#undef USE_TACTICAL_MODE
+//#undef USE_TACTICAL_MODE
 //#undef USE_SOS_MODE
 

@@ -28,6 +28,9 @@ MODEL_NUMBER=$(head -1 "$MODEL/model" | sed 'y/abcdefABCDEF/:;<=>?:;<=>?/')
 # figure out the MCU type and set some vars
 eval "$( bin/detect-mcu.sh "$TARGET" )"
 
+# only on T85 for now, minimum startup code
+ASSEMBLY_ROUTINE="arch/$MCUNAME"
+
 # detect and enable a relevant Atmel DFP
 DFPBASE="${BASEDIR}/arch/dfp"
 [ -n "$ANDURIL_DFP_PATH" ] && DFPBASE="$ANDURIL_DFP_PATH"
@@ -56,9 +59,16 @@ export OBJCOPY=avr-objcopy
 export DFPFLAGS="-B $DFPPATH/gcc/dev/$MCUNAME/ -I $DFPPATH/include/"
 # TODO: include $user/ first so it can override other stuff
 INCLUDES="-I .build -I ui -I hw -I. -I.. -I../.. -I../../.."
-export CFLAGS="  -Wall -Wno-array-bounds -g -Os -mmcu=$MCUNAME -c -std=gnu99 -fgnu89-inline -fwhole-program -fno-inline-small-functions -fno-split-wide-types $MCUFLAGS $INCLUDES -fshort-enums $DFPFLAGS"
-export CPPFLAGS="-Wall -Wno-array-bounds -g -Os -mmcu=$MCUNAME -C -std=gnu99 -fgnu89-inline -fwhole-program -fno-inline-small-functions -fno-split-wide-types $MCUFLAGS $INCLUDES -fshort-enums $DFPFLAGS"
+export CFLAGS="  -Wall -Wno-array-bounds -g -Os -mmcu=$MCUNAME -c -std=gnu99 -fgnu89-inline -fwhole-program -fno-inline-small-functions -fno-split-wide-types -fno-jump-tables $MCUFLAGS $INCLUDES -fshort-enums $DFPFLAGS"
+export CPPFLAGS="-Wall -Wno-array-bounds -g -Os -mmcu=$MCUNAME -C -std=gnu99 -fgnu89-inline -fwhole-program -fno-inline-small-functions -fno-split-wide-types -fno-jump-tables $MCUFLAGS $INCLUDES -fshort-enums $DFPFLAGS"
+
+if [[ $MCUNAME =~ "attiny85" ]]; then
+# Should probably make a better way to set per-mcu flags
+export OFLAGS="-Wall -g -Os -mmcu=$MCUNAME -mrelax -nostartfiles $DFPFLAGS"
+else
 export OFLAGS="-Wall -g -Os -mmcu=$MCUNAME -mrelax $DFPFLAGS"
+fi
+
 export LDFLAGS="-fgnu89-inline"
 export OBJCOPYFLAGS='--set-section-flags=.eeprom=alloc,load --change-section-lma .eeprom=0 --no-change-warnings -O ihex --remove-section .fuse'
 export OBJS=$PROGRAM.o
@@ -74,7 +84,14 @@ function run () {
 run "$CPP" "$OTHERFLAGS" "$CPPFLAGS" -o foo.cpp "$PROGRAM.c"
 grep -a -E -v '^#|^$' foo.cpp > "$PROGRAM.cpp" ; rm foo.cpp
 run "$CC" "$OTHERFLAGS" "$CFLAGS" -o "$PROGRAM.o" -c "$PROGRAM.c"
+
+if [[ $MCUNAME =~ "attiny85" ]]; then
+run "$CC" "$OTHERFLAGS" "$CFLAGS" -o "$ASSEMBLY_ROUTINE.o" -c "$ASSEMBLY_ROUTINE.S"
+run "$CC" "$OFLAGS" "$LDFLAGS" -o "$PROGRAM.elf" "$PROGRAM.o" "$ASSEMBLY_ROUTINE.o"
+else
 run "$CC" "$OFLAGS" "$LDFLAGS" -o "$PROGRAM.elf" "$PROGRAM.o"
+fi
+
 run "$OBJCOPY" "$OBJCOPYFLAGS" "$PROGRAM.elf" "$PROGRAM.hex"
 # deprecated
 #run avr-size -C --mcu=$MCUNAME $PROGRAM.elf | grep Full

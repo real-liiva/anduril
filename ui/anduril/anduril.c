@@ -440,6 +440,9 @@ void low_voltage() {
     }
     // all other modes, just turn off when voltage is low
     else {
+        #ifdef USE_TACTICAL_MODE
+        empty_event_sequence(); //Otherwise weird behavior can result when LVPing from tactical mode
+        #endif
         set_state(off_state, 0);
     }
 
