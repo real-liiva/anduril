@@ -78,7 +78,7 @@
 
 // too big, turn off extra features (this light is in dire need of a unified ramp table)
 #define USE_SOFT_FACTORY_RESET
-#define USE_MINIMAL_VERSION_CHECK
+//#define USE_MINIMAL_VERSION_CHECK
 //#undef USE_SIMPLE_UI
 #undef USE_MOMENTARY_MODE
 #undef USE_TACTICAL_MODE

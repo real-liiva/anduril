@@ -76,6 +76,10 @@ void get_merged_ramp_values(uint8_t level,
 // single set of LEDs with 3 stacked power channels, FET+N+1
 // (or just use N+1 on the no-FET model or FET+1 model)
 void set_level_main(uint8_t level) {
+
+    //sanity checks
+    _Static_assert(sizeof(pwm1_levels) / sizeof(pwm1_levels[0]) == RAMP_SIZE);
+
     PWM_DATATYPE pwm1;
     PWM_DATATYPE pwm2;
     #ifdef CH3_PIN

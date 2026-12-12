@@ -63,6 +63,7 @@
 #endif
 
 #define USE_SMOOTH_STEPS
+#define USE_SMOOTH_BEACON
 
 // too big, remove stuff to make room
 #undef USE_SOS_MODE

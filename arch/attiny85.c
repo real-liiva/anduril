@@ -316,13 +316,15 @@ void mcu_set_auxrgb_power (uint8_t value) {
 
 ////////// misc //////////
 
-void reboot() {
+__attribute__((noreturn)) void reboot() {
     // put the WDT in hard reset mode, then trigger it
     cli();
-    WDTCR = 0xD8 | WDTO_15MS;
-    sei();
-    wdt_reset();
+    // reset (WDIF + WDE), no WDIE, fastest (16ms) timing (0000)
+    WDTCR = 0b10001000;
+    //sei();
+    //wdt_reset();
     while (1) {}
+    __builtin_unreachable();
 }
 
 inline void prevent_reboot_loop() {
