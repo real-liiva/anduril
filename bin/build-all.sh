@@ -35,12 +35,20 @@ function main {
         # figure out the model number
         MODEL_NAME=$(dirname "$TARGET")
         MODEL_NUMBER=$(head -1 "$MODEL_NAME/model")
+        # this should be handled with some sort of recursion but i don't know shit about shell scripts
+        if [ -f $MODEL_NAME/arch ]; then
+            MCU_NAME=$(head -1 "$MODEL_NAME/arch");
+        elif [ -f $MODEL_NAME/../arch ]; then
+            MCU_NAME=$(head -1 "$MODEL_NAME/../arch");
+        else 
+            MCU_NAME=$(head -1 "$MODEL_NAME/../../arch");
+        fi
 
         # limit builds to searched patterns, if given
         SKIP=0
         if [ ${#SEARCH[@]} -gt 0 ]; then
             for text in "${SEARCH[@]}" ; do
-                if ! echo "$MODEL_NUMBER $NAME $TARGET" | grep -i -- "$text" > /dev/null ; then
+                if ! echo "$MODEL_NUMBER $NAME $TARGET $MCU_NAME" | grep -i -- "$text" > /dev/null ; then
                     SKIP=1
                 fi
             done
