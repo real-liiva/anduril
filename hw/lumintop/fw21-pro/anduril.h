@@ -31,6 +31,6 @@
 #define VOLTAGE_FUDGE_FACTOR 2 //At least my unit still has some measurement voltage offset even without the diode
 
 //#undef USE_TACTICAL_MODE
-#undef VOLTAGE_CRITICAL
+//#undef VOLTAGE_CRITICAL
 
 

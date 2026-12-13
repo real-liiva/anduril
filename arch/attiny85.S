@@ -1,30 +1,52 @@
 #include <avr/io.h>
 
 // Bare minimum startup code
+
+// WARNING: EVERYTHING BREAKS IF: interrupt vectors __vector_1, 3, 4, 5, 6 or 7 are tripped, or if either .data or .bss is larger than 255 bytes
+
 .section .vectors, "ax", @progbits
     .global __vectors
     __vectors:
-    rjmp __init //reset
-    rjmp 0x0000
+    clr r1 // reset (this must be making some AVR engineer roll over in the grave)
+    rjmp 1f // INT0 must stay unused, this falls through from reset
     rjmp __vector_2 //PCINT0_vect
-    rjmp 0x0000
-    rjmp 0x0000
-    rjmp 0x0000
-    rjmp 0x0000
-    rjmp 0x0000
+1:  ldi	r26, lo8(__data_start) // __do_copy_data
+	ldi	r27, hi8(__data_start)
+	ldi	r30, lo8(__data_load_start)
+	ldi	r31, hi8(__data_load_start)
+    rjmp __init // go on to __do_copy_data_loop
     rjmp __vector_8 //ADC_vect
     rjmp 0x0000
     rjmp 0x0000
     rjmp 0x0000
     rjmp __vector_12 //WDT_vect
 
+
 .section .init0,"ax",@progbits
     __init:
-.section .init2,"ax",@progbits
-    clr r1
-.section .init9,"ax",@progbits
-    rjmp main //the init sections between 0 and 9 get magically filled in from... somewhere.
 
+// These routines break if either .data or .bss is bigger than 255 bytes, anduril on T85 is not close to that limit
+.section .init4,"ax",@progbits
+	.global __do_copy_data
+__do_copy_data:
+.L__do_copy_data_loop:
+	lpm	r0, Z+
+	st	X+, r0
+	cpi	r26, lo8(__data_end)
+	brne	.L__do_copy_data_loop
+
+.section .init4,"ax",@progbits
+	.global __do_clear_bss
+__do_clear_bss:
+	//ldi	r26, lo8(__bss_start) //.bss starts right where data ends
+	//ldi	r27, hi8(__bss_start)
+.do_clear_bss_loop:
+	st	X+, r1
+	cpi	r26, lo8(__bss_end)
+	brne	.do_clear_bss_loop
+
+.section .init9,"ax",@progbits
+    rjmp main
     
 
 .section .note.gnu.avr.deviceinfo, "", @note //only needed for the avr-objdump output
