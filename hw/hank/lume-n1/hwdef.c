@@ -129,6 +129,17 @@ bool gradual_tick_main(uint8_t gt) {
     PWM1_DATATYPE dac_now  = DAC_LVL >> 6;  // register is left-aligned
     PWM1_DATATYPE dac_next = PWM1_GET(gt);
 
+    #ifdef THERM_HARD_TURBO_DROP // workarounds for the self-destruct-happy hank clone n1
+    if ((gt == (RAMP_SIZE - 2)) && (dac_now > dac_next))
+    {
+        DAC_LVL = dac_next << 6; // Skip straight down from fullsend, no gradual ticking
+        return true;
+    } else if (gt > THERM_FASTER_LEVEL) {
+        GRADUAL_ADJUST_SIMPLE(dac_next, dac_now); // Do an extra gradual iteration per tick if in non-max "fusion" range
+    }
+    #endif
+    
+
     // only adjust 1 dac level, max is 1023
     // (but speed it up with "#define GRADUAL_ADJUST_SPEED  4" elsewhere)
     GRADUAL_ADJUST_SIMPLE(dac_next, dac_now);

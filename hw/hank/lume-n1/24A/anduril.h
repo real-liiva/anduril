@@ -107,6 +107,9 @@
 #define THERM_FASTER_LEVEL  (LED_FUSION_LEVEL_MIN-1)
 #define MIN_THERM_STEPDOWN  50
 
+// extra boost during turbo = temp_ceil + extra
+#define TURBO_TEMP_EXTRA 7  // Lume-N1 flashlights can handle the heat
+
 //***************************************
 //**       AUX LEDs and MISC           **
 //***************************************

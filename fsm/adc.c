@@ -447,7 +447,8 @@ static void ADC_temperature_handler() {
             if (th_max > 71){th_max = 71;}
 
             if ((temperature < th_max) && (actual_level >= RAMP_SIZE) ){
-                ; // take no action
+                 // take no thermal action, but reset warning threshold to not skip any monitoring cycles
+                warning_threshold = 0;
             } 
             else{
                 emit(EV_temperature_high, howmuch);

@@ -83,20 +83,20 @@ enum channel_modes_e {
 
 // aux RGB passive
 #define AUXRGB_R_PORT  PORTA
-#define AUXRGB_R_PIN   PIN1_bp
+#define AUXRGB_R_PIN   PIN3_bp
 #define AUXRGB_G_PORT  PORTA
-#define AUXRGB_G_PIN   PIN2_bp
+#define AUXRGB_G_PIN   PIN4_bp
 #define AUXRGB_B_PORT  PORTA
-#define AUXRGB_B_PIN   PIN3_bp
+#define AUXRGB_B_PIN   PIN5_bp
 
 // aux RGB PWM
 #define RGB_BITS  8
-#define CH_R_PIN  PA1
-#define CH_R_PWM  TCA0.SPLIT.LCMP1
-#define CH_G_PIN  PA2
-#define CH_G_PWM  TCA0.SPLIT.LCMP2
-#define CH_B_PIN  PA3
-#define CH_B_PWM  TCA0.SPLIT.HCMP0
+#define CH_R_PIN  PA3
+#define CH_R_PWM  TCA0.SPLIT.HCMP0
+#define CH_G_PIN  PA4
+#define CH_G_PWM  TCA0.SPLIT.HCMP1
+#define CH_B_PIN  PA5
+#define CH_B_PWM  TCA0.SPLIT.HCMP2
 
 //#define PWM_RGB_TOP       TCA0.SINGLE.PERBUF
 #define PWM_RGB_TOP_INIT  255
@@ -108,8 +108,8 @@ enum channel_modes_e {
 
 
 // e-switch
-#ifndef SWITCH_PIN   // PD4
-#define SWITCH_PIN     PIN4_bp
+#ifndef SWITCH_PIN   // PD7
+#define SWITCH_PIN     PIN7_bp
 #define SWITCH_PORT    VPORTD.IN
 #define SWITCH_ISC_REG PORTD.PIN4CTRL
 #define SWITCH_VECT    PORTD_PORT_vect
