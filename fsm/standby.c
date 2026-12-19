@@ -34,8 +34,8 @@ void sleep_until_eswitch_pressed()
     #ifdef TICK_DURING_STANDBY
     // detect which type of event caused a wake-up
     irq_adc = 0;
-    irq_wdt = 0;
-    irq_pcint = 0;
+    WDT_FLAG_CLEAR();
+    PCINT_FLAG_CLEAR();
     #ifdef USE_ULTRA_LOW_MODE
     while (go_to_standby || ul_standby_mode) {
     #else

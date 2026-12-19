@@ -7,14 +7,16 @@
 #include <avr/interrupt.h>
 #include <avr/wdt.h>
 
+#ifndef WDT_ISR_IN_ASM
 // clock tick -- this runs every 16ms (62.5 fps)
 ISR(WDT_vect) {
     mcu_wdt_vect_clear();
     irq_wdt = 1;  // WDT event happened
 }
+#endif
 
 void WDT_inner() {
-    irq_wdt = 0;  // WDT event handled; reset flag
+    WDT_FLAG_CLEAR();  // WDT event handled; reset flag
 
     static uint8_t adc_trigger = 0;
 

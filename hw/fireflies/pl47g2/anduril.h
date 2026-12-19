@@ -63,8 +63,8 @@
 #define USE_SMOOTH_BEACON
 
 // too big, turn off extra features
-#undef VOLTAGE_CRITICAL //not needed on non-boost lights anyway
+//#undef VOLTAGE_CRITICAL //not needed on non-boost lights anyway
 #undef USE_TACTICAL_MODE
 //#undef USE_SOS_MODE
-#undef USE_EXTRA_BATTCHECK_DIGIT
+//#undef USE_EXTRA_BATTCHECK_DIGIT
 

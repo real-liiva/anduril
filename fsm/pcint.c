@@ -13,6 +13,7 @@ uint8_t button_is_pressed() {
     return value;
 }
 
+#ifndef PCINT_ISR_IN_ASM
 ISR(SWITCH_VECT) {
     mcu_switch_vect_clear();
 
@@ -26,6 +27,7 @@ ISR(SWITCH_VECT) {
     // moved to a separate function, called from WDT only)
     // PCINT_inner(button_is_pressed());
 }
+#endif
 
 // should only be called from PCINT and/or WDT
 // (is a separate function to reduce code duplication)

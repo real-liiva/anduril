@@ -4,7 +4,20 @@
 
 #pragma once
 
+#ifdef PCINT_ISR_IN_ASM // on t85
+
+#define PCINT_FLAG_BIT 1 //in GPIOR0
+
+#define PCINT_FLAG_CLEAR() (GPIOR0 &= ~(1 << PCINT_FLAG_BIT))
+// flag only gets set in ASM
+#define irq_pcint (GPIOR0 & (1 << PCINT_FLAG_BIT)) //for if (irq_pcint)
+
+#else
 volatile uint8_t irq_pcint = 0;  // pin change interrupt happened?
+#define PCINT_FLAG_CLEAR() (irq_pcint = 0)
+#define PCINT_FLAG_SET() (irq_pcint = 1)
+#endif
+
 //static volatile uint8_t button_was_pressed;
 #define BP_SAMPLES 32
 volatile uint8_t button_last_state;

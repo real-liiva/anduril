@@ -2,24 +2,29 @@
 
 // Bare minimum startup code
 
-// WARNING: EVERYTHING BREAKS IF: interrupt vectors __vector_1, 3, 4, 5, 6 or 7 are tripped, or if either .data or .bss is larger than 255 bytes
+// WARNING: EVERYTHING BREAKS IF: interrupt vectors __vector_1, 3, 4, 6 or 7 are tripped, or if either .data or .bss is larger than 255 bytes
+
+#ifndef __vector_5
+#define __vector_5 0x0000 // On lights without DSM
+#endif
 
 .section .vectors, "ax", @progbits
     .global __vectors
     __vectors:
     clr r1 // reset (this must be making some AVR engineer roll over in the grave)
-    rjmp 1f // INT0 must stay unused, this falls through from reset
-    rjmp __vector_2 //PCINT0_vect
-1:  ldi	r26, lo8(__data_start) // __do_copy_data
-	ldi	r27, hi8(__data_start)
-	ldi	r30, lo8(__data_load_start)
-	ldi	r31, hi8(__data_load_start)
-    rjmp __init // go on to __do_copy_data_loop
+    rjmp __init // INT0 must stay unused, this falls through from reset
+    sbi _SFR_IO_ADDR(GPIOR0), 1 //PCINT0_vect, set the flag
+    reti //return from setting PCINT0 flag, TIMER1_COMPA vector MUST STAY UNUSED
+    rjmp 0x0000 //TIMER1_OVF, unused by anduril and too small of a gap to put useful code into 
+    rjmp __vector_5 //TIMER0_OVF, used for DSM by the LT1
+    rjmp 0x0000
+    rjmp 0x0000
     rjmp __vector_8 //ADC_vect
     rjmp 0x0000
     rjmp 0x0000
     rjmp 0x0000
-    rjmp __vector_12 //WDT_vect
+    sbi _SFR_IO_ADDR(GPIOR0), 0 //WDT_vect, set the flag
+    reti // Return from setting WDT flag, USI_START vector MUST STAY UNUSED
 
 
 .section .init0,"ax",@progbits
@@ -29,6 +34,10 @@
 .section .init4,"ax",@progbits
 	.global __do_copy_data
 __do_copy_data:
+    ldi	r26, lo8(__data_start) 
+	ldi	r27, hi8(__data_start)
+	ldi	r30, lo8(__data_load_start)
+	ldi	r31, hi8(__data_load_start)
 .L__do_copy_data_loop:
 	lpm	r0, Z+
 	st	X+, r0

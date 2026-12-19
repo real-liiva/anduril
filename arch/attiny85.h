@@ -76,7 +76,9 @@ inline void mcu_wdt_standby();
 inline void mcu_wdt_stop();
 
 // NOP because interrupt flag clears itself
-#define mcu_wdt_vect_clear()
+// #define mcu_wdt_vect_clear()
+// WDT_vect is being rewritten in ASM
+#define WDT_ISR_IN_ASM
 
 
 ////////// PCINT - pin change interrupt (e-switch) //////////
@@ -85,7 +87,10 @@ inline void mcu_wdt_stop();
 #define SWITCH_VECT  PCINT0_vect
 
 // NOP because interrupt flag clears itself
-#define mcu_switch_vect_clear()
+//#define mcu_switch_vect_clear()
+
+#define PCINT_ISR_IN_ASM
+
 
 inline void mcu_pcint_on();
 

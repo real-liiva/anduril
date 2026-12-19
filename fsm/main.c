@@ -106,7 +106,7 @@ void handle_deferred_interrupts() {
     }
     if (irq_wdt) {  // the clock ticked
         WDT_inner();
-        // irq_wdt = 0;  // takes care of itself
+        // WDT_FLAG_CLEAR();  // takes care of itself
     }
 }
 

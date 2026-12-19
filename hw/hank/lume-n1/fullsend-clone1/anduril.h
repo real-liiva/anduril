@@ -7,8 +7,8 @@
 
 // This driver is SUICIDAL
 
-#undef TURBO_TEMP_EXTRA
-#define TURBO_TEMP_EXTRA 0 //smaller clone N1s can blow right past the 85c emergency stop while ramping down from turbo
+// #undef TURBO_TEMP_EXTRA
+// #define TURBO_TEMP_EXTRA 0 //smaller clone N1s can blow right past the 85c emergency stop while ramping down from turbo
 
 #define THERM_HARD_TURBO_DROP
 
