@@ -78,9 +78,10 @@
 
 // too big, turn off extra features (this light is in dire need of a unified ramp table)
 #define USE_SOFT_FACTORY_RESET
+#undef VOLTAGE_CRITICAL //not needed on non-boost lights anyway
 //#define USE_MINIMAL_VERSION_CHECK
 //#undef USE_SIMPLE_UI
-#undef USE_MOMENTARY_MODE
+//#undef USE_MOMENTARY_MODE
 #undef USE_TACTICAL_MODE
 //#undef USE_SOS_MODE
 //#undef USE_BEACON_MODE

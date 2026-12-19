@@ -6,10 +6,10 @@
 /*
     Heartbeat mode:
 
-    Heartbeat mode is a lot like the beacontower mode, but never turns off
+    Heartbeat mode is a lot like the smooth beacon mode, but never turns off
     completely, instead pulsing on and off like the standby LEDs of many
     devices. Access  this mode from the blinky group in this order: Batt
-    Check, Temp Check, Beacon, SOS, Beacontower, Heartbeat. The brightness
+    Check, Temp Check, Beacon, SOS, Heartbeat. The brightness
     will be the last memorized level, and defaults to 30 beats-per-minute
     (BPM). 
 
@@ -98,8 +98,6 @@ uint8_t heartbeat_state(Event event, uint16_t arg) {
         set_state(beacon_state, 0);
         #elif defined(USE_SOS_MODE) && defined(USE_SOS_MODE_IN_BLINKY_GROUP)
         set_state(sos_state, 0);
-        #elif defined(USE_BEACONTOWER_MODE)
-        set_state(beacontower_state, 0);
         #endif
         return EVENT_HANDLED;
     }

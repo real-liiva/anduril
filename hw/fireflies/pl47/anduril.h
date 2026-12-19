@@ -71,8 +71,11 @@
 
 // enable extra features
 #define USE_SMOOTH_STEPS
+#define USE_SMOOTH_BEACON
 
 // too big, turn off extra features
 #undef USE_TACTICAL_MODE
-#undef USE_SOS_MODE
+//#undef USE_SOS_MODE
+#undef USE_EXTRA_BATTCHECK_DIGIT
+#undef VOLTAGE_CRITICAL
 
