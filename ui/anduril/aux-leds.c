@@ -110,9 +110,7 @@ RGB_t voltage_to_rgb_t (rgb_uint_t brightness) {
 void rgb_led_update(uint8_t mode, uint16_t arg) {
     static uint8_t rainbow = 0;  // track state of rainbow mode
     static uint8_t frame = 0;  // track state of animation mode
-    #if defined(USE_AUXRGB_LEDS) && defined(USE_AUX1_LED)
     static uint8_t auxset_frame = 0; // track state of setting button only mode
-    #endif
 
     // turn off aux LEDs when battery is empty
     // (but if voltage==0, that means we just booted and don't know yet)
@@ -174,7 +172,6 @@ void rgb_led_update(uint8_t mode, uint16_t arg) {
         }
         actual_color = pgm_read_byte(colors + rainbow);
     }
-    #if defined(USE_AUXRGB_LEDS) && defined(USE_AUX1_LED)
     else if (color == aux_rgb_black_e)
     {
         if (setting_rgb_mode_now)
@@ -193,7 +190,6 @@ void rgb_led_update(uint8_t mode, uint16_t arg) {
         
         // actual color is already 0;
     }
-    #endif
     else {  // voltage
         // show actual voltage while asleep...
         if (go_to_standby) {
