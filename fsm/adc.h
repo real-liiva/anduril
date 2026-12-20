@@ -141,6 +141,27 @@ int16_t temperature;
     uint8_t therm_ceil = DEFAULT_THERM_CEIL;
     int8_t therm_cal_offset = 0;
 #endif
+
+
+#ifdef USE_THERMAL_STRATEGY_CONFIG
+
+#ifdef THERM_CRITICAL
+#define TH_CRIT ((cfg.therm_strategy == THERMAL_STRATEGY_LUNATIC) ? 125 : THERM_CRITICAL) // Set limit to 125 in lunatic mode (there's a big risk that temp will overflow above 127 before adc_temperature_handler executes while temp is 125-127c)
+#endif
+
+#ifndef TURBO_TEMP_EXTRA
+#define TURBO_TEMP_EXTRA 0 // Enable the loneoceans thermal regulation codepath with no actual extra turbo temp, probably should be refactored
+#endif
+
+#else
+
+#endif
+
+
+#if defined(THERM_CRITICAL) && !defined(TH_CRIT) // Default case for when nothing else configures an emergency stop offset or any sort
+#define TH_CRIT THERM_CRITICAL
+#endif
+
 static void ADC_temperature_handler();
 #endif  // ifdef USE_THERMAL_REGULATION
 

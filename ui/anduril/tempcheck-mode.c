@@ -35,16 +35,26 @@ uint8_t tempcheck_state(Event event, uint16_t arg) {
 
 void thermal_config_save(uint8_t step, uint8_t value) {
     if (value) {
+        switch (step)
+        {
         // item 1: calibrate room temperature
-        if (step == 1) {
+        case thermal_calibration_config_step:
             int8_t rawtemp = temperature - cfg.therm_cal_offset;
             cfg.therm_cal_offset = value - rawtemp;
             adc_reset = 2;  // invalidate all recent temperature data
-        }
-
+            break;
         // item 2: set maximum heat limit
-        else {
+        case thermal_ceiling_config_step:
             cfg.therm_ceil = 30 + value - 1;
+            break;
+        #ifdef USE_THERMAL_STRATEGY_CONFIG
+        case thermal_strategy_config_step:
+            if (value > 3) value = 1; // Default to the safest option
+            cfg.therm_strategy = value - 1;
+            break;
+        #endif
+        default:
+            break;
         }
     }
 
@@ -53,6 +63,7 @@ void thermal_config_save(uint8_t step, uint8_t value) {
 
 uint8_t thermal_config_state(Event event, uint16_t arg) {
     return config_state_base(event, arg,
-                             2, thermal_config_save);
+                             thermal_config_num_steps - 1,
+                             thermal_config_save);
 }
 

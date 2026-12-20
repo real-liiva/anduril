@@ -141,6 +141,9 @@ Config cfg = {
         .therm_ceil = DEFAULT_THERM_CEIL,
         .therm_cal_offset = 0,
     #endif
+    #ifdef USE_THERMAL_STRATEGY_CONFIG
+        .therm_strategy = DEFAULT_THERM_STRATEGY,
+    #endif
 
     ///// aux LEDs
 

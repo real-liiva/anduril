@@ -10,3 +10,12 @@ uint8_t tempcheck_state(Event event, uint16_t arg);
 uint8_t thermal_config_state(Event event, uint16_t arg);
 void thermal_config_save(uint8_t step, uint8_t value);
 
+typedef enum {
+    thermal_cfg_zero = 0,
+    thermal_calibration_config_step,
+    thermal_ceiling_config_step,
+    #ifdef USE_THERMAL_STRATEGY_CONFIG
+    thermal_strategy_config_step,
+    #endif
+    thermal_config_num_steps
+} thermal_config_steps_e;

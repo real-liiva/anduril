@@ -416,7 +416,7 @@ static void ADC_temperature_handler() {
 
     #ifdef THERM_CRITICAL
     // About to catch fire?
-    if (temperature >= THERM_CRITICAL) emit(EV_emergency_shutdown, 0);
+    if (temperature >= TH_CRIT) emit(EV_emergency_shutdown, 0);
     #endif
 
     // Too hot?
@@ -446,7 +446,13 @@ static void ADC_temperature_handler() {
             int8_t th_max = TH_CEIL + TURBO_TEMP_EXTRA;
             if (th_max > 71){th_max = 71;}
 
-            if ((temperature < th_max) && (actual_level >= RAMP_SIZE) ){
+            #ifndef USE_THERMAL_STRATEGY_CONFIG
+            #define TAKE_NO_THERMAL_ACTION ((temperature < th_max) && (actual_level >= RAMP_SIZE))
+            #else
+            #define TAKE_NO_THERMAL_ACTION ((cfg.therm_strategy == THERMAL_STRATEGY_LUNATIC) || ((temperature < th_max) && (actual_level >= RAMP_SIZE) && (cfg.therm_strategy == THERMAL_STRATEGY_LONEOCEANS)))
+            #endif
+
+            if (TAKE_NO_THERMAL_ACTION){
                  // take no thermal action, but reset warning threshold to not skip any monitoring cycles
                 warning_threshold = 0;
             } 
