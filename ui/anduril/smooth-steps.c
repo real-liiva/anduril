@@ -32,6 +32,7 @@ void smooth_steps_iter() {
         uint16_t delay = 1 + (30 * smooth_steps_speed / diff);
         set_level(actual_level - 1);
         // TODO? if delay < one PWM cycle, this can look a little weird
+        PROVE((delay != 0));
         nice_delay_ms(delay);
     }
 }

@@ -37,6 +37,8 @@ uint8_t blink_digit(uint8_t num) {
     // if another mode interrupts us (like a config menu)
     uint8_t old_channel = channel_mode;
     #endif
+    
+    PROVE(ontime != 0);
 
     for (; num>0; num--) {
         // TODO: allow setting a blink channel mode per build target

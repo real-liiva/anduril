@@ -145,8 +145,24 @@ int16_t temperature;
 
 #ifdef USE_THERMAL_STRATEGY_CONFIG
 
-#ifdef THERM_CRITICAL
-#define TH_CRIT ((cfg.therm_strategy == THERMAL_STRATEGY_LUNATIC) ? 125 : THERM_CRITICAL) // Set limit to 125 in lunatic mode (there's a big risk that temp will overflow above 127 before adc_temperature_handler executes while temp is 125-127c)
+typedef enum {
+    thermal_strategy_toykeeper = 0, // Regular anduril thermal regulation behavior
+    thermal_strategy_loneoceans, // On turbo, run up to the temperature limit (or more with TURBO_TEMP_EXTRA) before beginning to thermally regulate
+    #ifdef ENABLE_LUNATIC_THERMALS
+    thermal_strategy_LUNAtic, // Disable thermal regulation altogether and increase emergency stop temperature threshold, i sure hope you aren't too attached to your lights, Luna!
+    #endif
+    thermal_strategy_count
+
+} thermal_strategy_cfg_e;
+
+#ifdef TURBO_TEMP_EXTRA
+#define DEFAULT_THERM_STRATEGY thermal_strategy_loneoceans
+#else
+#define DEFAULT_THERM_STRATEGY thermal_strategy_toykeeper
+#endif
+
+#if defined(THERM_CRITICAL) && defined (ENABLE_LUNATIC_THERMALS)
+#define TH_CRIT ((cfg.therm_strategy == thermal_strategy_LUNAtic) ? 125 : THERM_CRITICAL) // Set limit to 125 in lunatic mode (there's a big risk that temp will overflow above 127 before adc_temperature_handler executes while temp is 125-127c)
 #endif
 
 #ifndef TURBO_TEMP_EXTRA

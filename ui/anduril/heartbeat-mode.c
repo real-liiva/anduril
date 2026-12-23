@@ -111,7 +111,7 @@ uint8_t heartbeat_state(Event event, uint16_t arg) {
     }
     // release hold: save new timing
     else if (event == EV_click1_hold_release) {
-        heartbeat_seconds = 1 + (arg / TICKS_PER_SECOND);
+        heartbeat_seconds = 1 + ((arg&8191) / TICKS_PER_SECOND);
         save_config();
         interrupt_nice_delays();
         return EVENT_HANDLED;

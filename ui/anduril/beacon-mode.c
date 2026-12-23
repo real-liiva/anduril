@@ -40,6 +40,7 @@ inline void beacon_mode_iter() {
 
         // turn on, and wait a short time
         beacon_mode_set_level(memorized_level, 3);
+        PROVE(beacon_pulse_ms != 0);
         nice_delay_ms(beacon_pulse_ms);
 
         // turn off, then wait for next pulse
@@ -80,7 +81,8 @@ uint8_t beacon_state(Event event, uint16_t arg) {
     }
     // release hold: save new timing
     else if (event == EV_click1_hold_release) {
-        cfg.beacon_seconds = 1 + (arg / TICKS_PER_SECOND);
+        PROVE((1 + ((arg&8191) / TICKS_PER_SECOND)) != 0);
+        cfg.beacon_seconds = 1 + ((arg&8191) / TICKS_PER_SECOND); // prevent an overflow situation from setting beacon_seconds to 0 and causing the world to end, limits max beacon time to 133s tho, should be fine
         save_config();
         return EVENT_HANDLED;
     }

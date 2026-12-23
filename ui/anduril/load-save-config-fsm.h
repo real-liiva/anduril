@@ -14,19 +14,6 @@
 #define NUM_RAMPS 2
 #endif
 
-#ifdef USE_THERMAL_STRATEGY_CONFIG // probably there's a better place to put it
-#define THERMAL_STRATEGY_TOYKEEPER 0 // Regular anduril thermal regulation behavior
-#define THERMAL_STRATEGY_LONEOCEANS 1 // On turbo, run up to the temperature limit (or more with TURBO_TEMP_EXTRA) before beginning to thermally regulate
-#define THERMAL_STRATEGY_LUNATIC 2 // Disable thermal regulation altogether and increase emergency stop temperature threshold, i sure hope you aren't too attached to your lights, Luna!
-
-#ifdef TURBO_TEMP_EXTRA
-#define DEFAULT_THERM_STRATEGY THERMAL_STRATEGY_LONEOCEANS
-#else
-#define DEFAULT_THERM_STRATEGY THERMAL_STRATEGY_TOYKEEPER
-#endif
-
-#endif
-
 // let FSM know this config struct exists
 #define USE_CFG
 

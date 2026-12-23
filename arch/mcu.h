@@ -12,6 +12,14 @@
 #include <avr/sleep.h>
 #include <avr/wdt.h>
 
+// Linux kernel __compiletime_assert pretty much
+
+#define PROVE(cond)                                                  \
+    do {                                                             \
+        extern void prove_failed(void)                               \
+            __attribute__((error("could not prove: " #cond)));       \
+        if (!(cond)) prove_failed();                                 \
+    } while (0)
 
 // for consistency, ROM_SIZE + EEPROM_SIZE
 #define ROM_SIZE  PROGMEM_SIZE

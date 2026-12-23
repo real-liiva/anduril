@@ -76,6 +76,7 @@ uint8_t strobe_state(Event event, uint16_t arg) {
                 d -= ramp_direction;
                 if (d < 8) d = 8;
                 else if (d > 254) d = 254;
+                PROVE(((d >> 1) != 0));
                 cfg.strobe_delays[st] = d;
             }
         }
@@ -211,7 +212,7 @@ inline void strobe_state_iter() {
 #if defined(USE_PARTY_STROBE_MODE) || defined(USE_TACTICAL_STROBE_MODE)
 inline void party_tactical_strobe_mode_iter(uint8_t st) {
     // one iteration of main loop()
-    uint8_t del = cfg.strobe_delays[st];
+    const uint8_t del = cfg.strobe_delays[st];
     // TODO: make tac strobe brightness configurable?
     set_level(STROBE_BRIGHTNESS);
     if (0) {}  // placeholder
@@ -239,9 +240,9 @@ inline void party_tactical_strobe_mode_iter(uint8_t st) {
 #ifdef USE_POLICE_COLOR_STROBE_MODE
 inline void police_color_strobe_iter() {
     // one iteration of main loop()
-    uint8_t del = 66;
+    const uint8_t del = 66;
     // TODO: make police strobe brightness configurable
-    uint8_t bright = memorized_level;
+    const uint8_t bright = memorized_level;
     //uint8_t channel = channel_mode;
 
     for (uint8_t i=0; i<10; i++) {
@@ -302,6 +303,7 @@ inline void lightning_storm_iter() {
     rand_time = 1 << (pseudo_rand() % 13);
     rand_time += pseudo_rand() % rand_time;
     set_level(0);
+    PROVE((rand_time != 0));
     nice_delay_ms(rand_time);  // no return check necessary on final delay
 }
 #endif

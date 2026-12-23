@@ -448,8 +448,10 @@ static void ADC_temperature_handler() {
 
             #ifndef USE_THERMAL_STRATEGY_CONFIG
             #define TAKE_NO_THERMAL_ACTION ((temperature < th_max) && (actual_level >= RAMP_SIZE))
+            #elif defined(ENABLE_LUNATIC_THERMALS)
+            #define TAKE_NO_THERMAL_ACTION ((cfg.therm_strategy == thermal_strategy_LUNAtic) || ((temperature < th_max) && (actual_level >= RAMP_SIZE) && (cfg.therm_strategy == thermal_strategy_loneoceans)))
             #else
-            #define TAKE_NO_THERMAL_ACTION ((cfg.therm_strategy == THERMAL_STRATEGY_LUNATIC) || ((temperature < th_max) && (actual_level >= RAMP_SIZE) && (cfg.therm_strategy == THERMAL_STRATEGY_LONEOCEANS)))
+            #define TAKE_NO_THERMAL_ACTION ((temperature < th_max) && (actual_level >= RAMP_SIZE) && (cfg.therm_strategy == thermal_strategy_loneoceans))
             #endif
 
             if (TAKE_NO_THERMAL_ACTION){

@@ -225,8 +225,11 @@
 // critical emergency shutdown temperature to prevent battery thermal runaway risk and guaranteed emitter damage
 #define THERM_CRITICAL  85
 
-
 //#endif
+
+#if (ROM_SIZE > 10000)
+#define USE_THERMAL_STRATEGY_CONFIG // Allow to choose between regular turbo and loneoceans-style TURBO_TEMP_EXTRA turbo
+#endif
 
 // if the light has aux LEDs and enough ROM, let the user choose whether
 // the aux LEDs should be on while the main LEDs are on
