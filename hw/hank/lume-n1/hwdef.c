@@ -101,7 +101,7 @@ void set_level_udr(uint8_t level) {
             BUCK_ENABLE_PORT |= (1 << BUCK_ENABLE_PIN);  // turn on regulator and amplifier
             is_buck_currently_on = 1;
             //delay_4ms(BUCK_ON_DELAY/4);  // boot-up delay
-            _delay_loop_2(BOGOMIPS);  // shorter boot-up delay (~1ms), to fix
+            _delay_loop_2(BOGOMIPS/32);  // shorter boot-up delay
         }
     }
 
@@ -158,9 +158,25 @@ void set_power_path(uint8_t ramp_level) {
     #if defined(LED_FUSION_LEVEL_MIN) && (LED_FUSION_LEVEL_MIN > 0)
     // check if the ramp level corresponds to a new power path or not;
     // if it doesn't, no need to change anything.
+    #ifdef TURBO_HACK_ENABLE
+    if (ramp_level == RAMP_SIZE) {
+        // fusion mode (highest)
+        FUSION_ENABLE_PORT |= (1 << FUSION_ENABLE_PIN);
+        // A bit of extra current can flow through these low side paths, slightly reducing the parasitic resistance at fullsend. This should also increase max possible fullsend current to ~69a (nice). Buck converter must remain off.
+        LED_PATH1_PORT |=  LED_PATH1_PIN;
+        LED_PATH2_PORT |=  LED_PATH2_PIN;
+        LED_PATH3_PORT |=  LED_PATH3_PIN;
+    }
+    else
+    #endif
     if (ramp_level >= LED_FUSION_LEVEL_MIN) {
         // fusion mode (highest)
         FUSION_ENABLE_PORT |= (1 << FUSION_ENABLE_PIN);
+        #ifdef TURBO_HACK_ENABLE // disable these when not at fullsend to preserve predictable current regulation
+        LED_PATH1_PORT &= ~LED_PATH1_PIN;
+        LED_PATH2_PORT &= ~LED_PATH2_PIN;
+        LED_PATH3_PORT &= ~LED_PATH3_PIN;
+        #endif
     }
     else
     #endif  // if this model has fusion driver
